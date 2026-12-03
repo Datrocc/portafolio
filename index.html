@@ -44,41 +44,82 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opa
 .velo{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.55) 100%)}
 @media print{#universo,.velo{display:none!important}}
 
-/* Intro de arranque */
-#intro{position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer}
-#intro .mitad{position:absolute;left:0;right:0;height:50.5%;background:#000;transition:transform 1s cubic-bezier(.85,0,.15,1)}
+/* Intro cinematográfica */
+#intro{position:fixed;inset:0;z-index:100;overflow:hidden}
+#intro .mitad{position:absolute;left:0;right:0;height:50.5%;background:#000;transition:transform 1.1s cubic-bezier(.85,0,.15,1)}
 #intro .mitad.arriba{top:0}#intro .mitad.abajo{bottom:0}
 #intro.abrir .mitad.arriba{transform:translateY(-100%)}#intro.abrir .mitad.abajo{transform:translateY(100%)}
 #intro-lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:1;transition:opacity .5s}
-.intro-capa{position:absolute;inset:0;z-index:2;display:grid;place-items:center;transition:opacity .4s}
-#intro.abrir .intro-capa,#intro.abrir #intro-lienzo{opacity:0}
-.intro-term{position:absolute;left:6vw;bottom:16vh;font-family:var(--f-m);font-size:clamp(.78rem,1.6vw,.95rem);color:#22ff88;white-space:pre;line-height:1.8;text-shadow:0 0 10px rgba(34,255,136,.6);transition:opacity .4s,filter .4s}
-.intro-term .ok{color:#00e5ff}
-.intro-term.fuera{opacity:0;filter:blur(6px)}
-.intro-carga{position:absolute;left:6vw;right:6vw;bottom:10vh;display:flex;align-items:center;gap:1rem;font-family:var(--f-m);font-size:.8rem;color:#00e5ff;transition:opacity .4s}
-.intro-carga span{flex:1;height:2px;background:rgba(0,229,255,.15);overflow:hidden}
-.intro-carga i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22ff88,#00e5ff);box-shadow:0 0 14px #00e5ff}
-.intro-carga.fuera{opacity:0}
-.intro-centro{text-align:center;opacity:0;transform:scale(1.4);filter:blur(12px);transition:opacity .6s,transform 1s cubic-bezier(.2,.8,.2,1),filter .6s}
+.escena{position:absolute;inset:0;z-index:2;transition:opacity .5s}
+#intro.abrir .escena,#intro.abrir #intro-lienzo{opacity:0}
+#intro.temblor .escena,#intro.temblor #intro-lienzo{animation:temblor .1s linear infinite}
+@keyframes temblor{25%{transform:translate(4px,-3px)}50%{transform:translate(-4px,2px)}75%{transform:translate(3px,4px)}}
+.vineta{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.85) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+#intro.abrir .vineta{opacity:0}
+.franja{position:absolute;left:0;right:0;height:9vh;background:#000;z-index:4;transition:transform .8s cubic-bezier(.7,0,.3,1)}
+.franja.sup{top:0}.franja.inf{bottom:0}
+#intro.abrir .franja.sup{transform:translateY(-100%)}#intro.abrir .franja.inf{transform:translateY(100%)}
+.boot{position:absolute;left:6vw;top:16vh;font-family:var(--f-m);font-size:clamp(.72rem,1.5vw,.9rem);color:#22ff88;white-space:pre;line-height:1.8;text-shadow:0 0 10px rgba(34,255,136,.6);transition:opacity .4s,filter .4s}
+.boot .ok{color:#00e5ff}.boot.fuera{opacity:0;filter:blur(8px)}
+.cap{position:absolute;left:0;right:0;bottom:15vh;text-align:center;padding:0 6vw;transition:opacity .4s}
+.cap small{display:inline-block;font-family:var(--f-m);font-size:.72rem;letter-spacing:.35em;color:#00e5ff;border:1px solid currentColor;padding:.35rem .9rem;border-radius:4px;margin-bottom:1.1rem;min-height:1.9em}
+.cap small:empty{visibility:hidden}
+.cap small.alerta{color:#ff2d55;background:rgba(255,45,85,.1);animation:parpadear .45s steps(1) infinite}
+@keyframes parpadear{50%{opacity:.15}}
+.cap h2{font-family:var(--f-t);font-weight:700;font-size:clamp(1.7rem,5vw,4.2rem);line-height:1.02;letter-spacing:-.03em;color:#fff;text-shadow:0 0 30px rgba(0,229,255,.45);min-height:1.05em}
+.cap h2.rojo{color:#ffe3e8;text-shadow:0 0 34px rgba(255,45,85,.8)}
+.ct{display:inline-block;width:.45ch;height:.9em;vertical-align:-.08em;background:currentColor;animation:parpadear .7s steps(1) infinite;margin-left:6px}
+.empleos{position:absolute;top:14vh;left:50%;translate:-50% 0;display:grid;grid-template-columns:repeat(8,1fr);gap:10px;width:min(700px,92vw);opacity:0;transform:scale(.9);transition:opacity .6s,transform .8s}
+.empleos.ver{opacity:1;transform:none}
+.puesto{aspect-ratio:1;perspective:500px}
+.puesto>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.puesto span{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(1rem,3vw,1.8rem);border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(0,229,255,.35);background:rgba(0,229,255,.07)}
+.puesto span+span{transform:rotateY(180deg);border-color:rgba(255,45,85,.7);background:rgba(255,45,85,.14);box-shadow:inset 0 0 18px rgba(255,45,85,.45)}
+.puesto.robot>div{transform:rotateY(180deg)}
+.automatiza{grid-column:1/-1;font-family:var(--f-m);font-size:.72rem;letter-spacing:.15em;color:#ff2d55;display:flex;gap:.8rem;align-items:center;margin-top:.5rem}
+.automatiza i{flex:1;height:3px;background:rgba(255,45,85,.2)}
+.automatiza i b{display:block;height:100%;width:0;background:#ff2d55;box-shadow:0 0 10px #ff2d55;transition:width 2.2s linear}
+.holo{position:absolute;top:44%;left:50%;width:min(270px,52vw);aspect-ratio:.86;translate:-50% -50%;opacity:0;transform:scale(.85);transition:opacity .7s,transform 1s cubic-bezier(.2,.8,.2,1)}
+.holo.ver{opacity:1;transform:none}
+.holo img{width:100%;height:100%;object-fit:cover;border-radius:14px;filter:grayscale(1) sepia(1) hue-rotate(140deg) saturate(4) brightness(.85) contrast(1.3);transition:filter 1.2s}
+.holo.listo img{filter:none}
+.holo::before{content:"";position:absolute;inset:0;border-radius:14px;background:repeating-linear-gradient(0deg,rgba(0,229,255,.18) 0 2px,transparent 2px 4px);z-index:1;transition:opacity 1s}
+.holo.listo::before{opacity:.25}
+.holo::after{content:"";position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,255,.35),transparent 65%);z-index:-1;filter:blur(10px)}
+.holo .esc{position:absolute;left:-8%;right:-8%;height:3px;top:0;z-index:2;background:#22ff88;box-shadow:0 0 20px #22ff88,0 0 60px #22ff88;animation:escanear 1.2s ease-in-out infinite alternate}
+.holo.listo .esc{display:none}
+@keyframes escanear{to{top:100%}}
+.holo .esq{position:absolute;width:26px;height:26px;border:2px solid #00e5ff;z-index:2}
+.holo .q1{top:-12px;left:-12px;border-right:0;border-bottom:0}.holo .q2{top:-12px;right:-12px;border-left:0;border-bottom:0}
+.holo .q3{bottom:-12px;left:-12px;border-right:0;border-top:0}.holo .q4{bottom:-12px;right:-12px;border-left:0;border-top:0}
+.hud{position:absolute;left:calc(100% + 26px);top:4%;font-family:var(--f-m);font-size:.74rem;color:#00e5ff;white-space:pre;line-height:2;text-shadow:0 0 8px rgba(0,229,255,.6)}
+.hud .ok{color:#22ff88}.hud .heroe{color:#000;background:#22ff88;padding:.1rem .4rem;font-weight:700;text-shadow:none}
+.hud.hud-izq{left:auto;right:calc(100% + 26px);text-align:right}
+@media (max-width:760px){.hud{left:50%;right:auto;top:calc(100% + 16px);translate:-50% 0;text-align:left}.hud.hud-izq{display:none}.empleos{grid-template-columns:repeat(6,1fr)}.empleos .puesto:nth-child(n+19){display:none}}
+.intro-centro{position:absolute;inset:0;z-index:2;display:grid;place-content:center;text-align:center;opacity:0;transform:scale(1.5);filter:blur(14px);transition:opacity .6s,transform 1.1s cubic-bezier(.2,.8,.2,1),filter .6s;pointer-events:none}
 .intro-centro.ver{opacity:1;transform:none;filter:none}
-.intro-nombre{position:relative;font-family:var(--f-t);font-weight:700;font-size:clamp(3rem,12vw,10rem);line-height:.9;letter-spacing:-.04em;color:#fff;text-shadow:0 0 40px rgba(0,229,255,.5)}
-.intro-nombre::before,.intro-nombre::after{content:attr(data-texto);position:absolute;inset:0;opacity:.85}
-.intro-nombre::before{color:#00e5ff;animation:fallo1 1.6s infinite steps(1);mix-blend-mode:screen}
-.intro-nombre::after{color:#22ff88;animation:fallo2 1.3s infinite steps(1);mix-blend-mode:screen}
+#intro.abrir .intro-centro{opacity:0}
+.intro-nombre{position:relative;font-family:var(--f-t);font-weight:700;font-size:clamp(3rem,12vw,10rem);line-height:.9;letter-spacing:-.04em;color:#fff;text-shadow:0 0 40px rgba(0,229,255,.55)}
+.intro-nombre::before,.intro-nombre::after{content:attr(data-texto);position:absolute;inset:0;opacity:.85;mix-blend-mode:screen}
+.intro-nombre::before{color:#00e5ff;animation:fallo1 1.6s infinite steps(1)}
+.intro-nombre::after{color:#22ff88;animation:fallo2 1.3s infinite steps(1)}
 @keyframes fallo1{0%{clip-path:inset(10% 0 70% 0);transform:translate(-6px,0)}20%{clip-path:inset(55% 0 20% 0);transform:translate(5px,0)}40%{clip-path:inset(0 0 100% 0)}60%{clip-path:inset(30% 0 45% 0);transform:translate(-4px,0)}80%{clip-path:inset(0 0 100% 0)}}
 @keyframes fallo2{0%{clip-path:inset(70% 0 5% 0);transform:translate(6px,0)}25%{clip-path:inset(0 0 100% 0)}50%{clip-path:inset(15% 0 60% 0);transform:translate(-5px,0)}75%{clip-path:inset(0 0 100% 0)}}
-.intro-sub{font-family:var(--f-m);font-size:clamp(.7rem,1.6vw,1rem);letter-spacing:.5em;color:#7d8794;margin-top:1.2rem}
+.intro-sub{font-family:var(--f-m);font-size:clamp(.68rem,1.5vw,.95rem);letter-spacing:.5em;color:#7d8794;margin-top:1.3rem}
 .intro-sub b{color:#00e5ff;font-weight:500}
-.laser{position:absolute;left:50%;top:50%;z-index:3;height:2px;width:0;translate:-50% -50%;background:#fff;box-shadow:0 0 20px #00e5ff,0 0 60px #00e5ff;transition:width .45s cubic-bezier(.7,0,.3,1),opacity .3s .9s}
+.intro-lema{font-family:var(--f-t);font-size:clamp(1rem,2.4vw,1.5rem);color:#22ff88;margin-top:1.4rem;min-height:1.4em;text-shadow:0 0 20px rgba(34,255,136,.6)}
+.laser{position:absolute;left:50%;top:50%;z-index:5;height:2px;width:0;translate:-50% -50%;background:#fff;box-shadow:0 0 20px #00e5ff,0 0 60px #00e5ff;transition:width .45s cubic-bezier(.7,0,.3,1),opacity .3s .9s}
 #intro.cortar .laser{width:100%}
 #intro.abrir .laser{opacity:0}
-.destello{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
-.destello.ya{animation:destello .7s ease-out}
-@keyframes destello{0%{opacity:.9}100%{opacity:0}}
-#saltar{position:absolute;top:1.6rem;right:1.6rem;z-index:5;font-family:var(--f-m);font-size:.78rem;color:#7d8794;padding:.5rem .9rem;border:1px solid rgba(255,255,255,.12);border-radius:999px;transition:.25s}
+.destello{position:absolute;inset:0;z-index:6;opacity:0;pointer-events:none}
+.destello.blanco{background:#fff;animation:destello .7s ease-out}
+.destello.rojo{background:#ff2d55;animation:destello .5s ease-out}
+@keyframes destello{0%{opacity:.85}100%{opacity:0}}
+#saltar{position:absolute;top:calc(9vh + 1rem);right:1.6rem;z-index:7;font-family:var(--f-m);font-size:.76rem;letter-spacing:.15em;color:#aab3c2;padding:.55rem 1rem;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(0,0,0,.5);transition:.25s}
 #saltar:hover{color:#000;background:#00e5ff;border-color:#00e5ff}
-#intro.abrir #saltar{opacity:0}
-.intro-activa .nombre .l,.intro-activa .perfil-chip{animation-play-state:paused}
+#intro.abrir #saltar,#intro.abrir .tiempo{opacity:0}
+.tiempo{position:absolute;left:0;bottom:9vh;height:2px;width:0;background:linear-gradient(90deg,#22ff88,#00e5ff);z-index:7;box-shadow:0 0 10px #00e5ff}
+.intro-activa .nombre .l{animation-play-state:paused}
 .intro-activa{overflow:hidden}
 
 /* Cursor */
@@ -315,17 +356,29 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 <div id="intro" aria-hidden="true">
   <div class="mitad arriba"></div><div class="mitad abajo"></div>
   <canvas id="intro-lienzo"></canvas>
-  <div class="intro-capa">
-    <div class="intro-term" id="intro-term"></div>
-    <div class="intro-carga" id="intro-carga"><span><i id="intro-barra"></i></span><b id="intro-pct">0%</b></div>
-    <div class="intro-centro" id="intro-centro">
-      <div class="intro-nombre" id="intro-nombre" data-texto="JHON CERDA">JHON CERDA</div>
-      <div class="intro-sub">TÉCNICO <b>·</b> TECNÓLOGO <b>·</b> INGENIERO</div>
+  <div class="escena">
+    <div class="boot" id="boot"></div>
+    <div class="empleos" id="empleos"></div>
+    <div class="holo" id="holo">
+      <img src="img/foto.jpg" alt="">
+      <span class="esq q1"></span><span class="esq q2"></span><span class="esq q3"></span><span class="esq q4"></span>
+      <div class="esc"></div>
+      <div class="hud hud-izq" id="hud-izq"></div>
+      <div class="hud" id="hud"></div>
     </div>
+    <div class="cap" id="cap"><small id="cap-etq"></small><h2 id="cap-txt"></h2></div>
   </div>
+  <div class="intro-centro" id="intro-centro">
+    <div class="intro-nombre" id="intro-nombre" data-texto="JHON CERDA">JHON CERDA</div>
+    <div class="intro-sub">TÉCNICO <b>·</b> TECNÓLOGO <b>·</b> INGENIERO</div>
+    <div class="intro-lema" id="intro-lema"></div>
+  </div>
+  <div class="vineta"></div>
+  <div class="franja sup"></div><div class="franja inf"></div>
   <div class="laser"></div>
   <div class="destello" id="destello"></div>
-  <button id="saltar">SALTAR ›</button>
+  <div class="tiempo" id="tiempo"></div>
+  <button id="saltar">SALTAR INTRO ›</button>
 </div>
 <canvas id="universo" aria-hidden="true"></canvas><div class="velo"></div>
 <div class="rejilla" id="rejilla"></div>
@@ -517,68 +570,170 @@ const orbitas = [
   { id:'a3', n:'Frontend y DevOps', c:'#2f7bff', ks:['react','ts','js','html','css','docker','git','github','actions','scrum','ia','office'] },
 ];
 
-/* ---------- Intro de arranque ---------- */
+/* ---------- Intro cinematográfica ---------- */
 const intro = $('#intro');
 const terminarIntro = () => { document.body.classList.remove('intro-activa'); sessionStorage.setItem('intro', '1'); };
 if (quieto || sessionStorage.getItem('intro')) { intro.remove(); terminarIntro(); }
 else (async () => {
-  let saltado = false;
-  const espera = ms => new Promise(r => setTimeout(r, saltado ? 0 : ms));
+  const DURACION = 19000;
+  let saltado = false, abierto = false;
+  const pendientes = new Set();
+  // espera que se cancela al saltar la intro
+  const espera = ms => new Promise((ok, no) => {
+    if (saltado) return no(0);
+    const f = () => { clearTimeout(t); no(0); };
+    const t = setTimeout(() => { pendientes.delete(f); ok(); }, ms);
+    pendientes.add(f);
+  });
+
+  /* lienzo: lluvia de código, ojos de máquina e hiperespacio */
   const lz = $('#intro-lienzo'), g = lz.getContext('2d'), d = Math.min(devicePixelRatio || 1, 2);
-  let W = lz.width = innerWidth * d, Hh = lz.height = innerHeight * d, rapidez = .004, vivo = true;
+  const W = lz.width = innerWidth * d, Hh = lz.height = innerHeight * d, tam = 15 * d;
+  const cols = Math.ceil(W / tam), gotas = Array.from({ length: cols }, () => Math.random() * -60);
+  const letras = '01アカサタナハマヤラワ<>/{}[]=+*#JAVASPRINGAI';
+  let color = [34, 255, 136], meta = [34, 255, 136], modo = 'lluvia', rapidez = .004, vivo = true, lluviaVel = .6;
+  const ojos = [];
   const est = Array.from({ length: 700 }, () => ({ x: (Math.random() - .5) * 2, y: (Math.random() - .5) * 2, z: Math.random() }));
-  const pintar = () => {
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, W, Hh);
-    const cx = W / 2, cy = Hh / 2, f = W * .5;
-    for (const s of est) {
-      const za = s.z; s.z -= rapidez;
-      if (s.z <= .02) { s.x = (Math.random() - .5) * 2; s.y = (Math.random() - .5) * 2; s.z = 1; continue; }
-      const luz = 1 - s.z;
-      g.strokeStyle = `rgba(${s.x > 0 ? '0,229,255' : '34,255,136'},${luz})`; g.lineWidth = luz * 2.4 * d;
-      g.beginPath(); g.moveTo(cx + s.x / za * f, cy + s.y / za * f); g.lineTo(cx + s.x / s.z * f, cy + s.y / s.z * f); g.stroke();
+  const pintar = t => {
+    color = color.map((c, i) => c + (meta[i] - c) * .05);
+    const col = color.map(Math.round).join(',');
+    if (modo === 'hiper') {
+      g.fillStyle = 'rgba(0,0,0,.32)'; g.fillRect(0, 0, W, Hh);
+      const cx = W / 2, cy = Hh / 2, f = W * .5;
+      for (const s of est) {
+        const za = s.z; s.z -= rapidez;
+        if (s.z <= .02) { s.x = (Math.random() - .5) * 2; s.y = (Math.random() - .5) * 2; s.z = 1; continue; }
+        const luz = 1 - s.z;
+        g.strokeStyle = `rgba(${s.x > 0 ? '0,229,255' : '34,255,136'},${luz})`; g.lineWidth = luz * 2.4 * d;
+        g.beginPath(); g.moveTo(cx + s.x / za * f, cy + s.y / za * f); g.lineTo(cx + s.x / s.z * f, cy + s.y / s.z * f); g.stroke();
+      }
+    } else {
+      g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(0, 0, W, Hh);
+      g.font = `${tam}px "JetBrains Mono", Consolas, monospace`;
+      for (let i = 0; i < cols; i++) {
+        const y = gotas[i] * tam;
+        g.fillStyle = Math.random() < .08 ? 'rgba(235,255,245,.95)' : `rgba(${col},.75)`;
+        g.fillText(letras[Math.random() * letras.length | 0], i * tam, y);
+        if (y > Hh && Math.random() > .975) gotas[i] = 0;
+        gotas[i] += lluviaVel;
+      }
+      for (const o of ojos) {
+        o.a += (o.meta - o.a) * .06;
+        if (o.a < .02) continue;
+        const parpado = Math.sin(t / 600 + o.fase) > .96 ? .15 : 1;
+        g.save(); g.globalAlpha = o.a; g.shadowColor = '#ff2d55'; g.shadowBlur = 22 * d; g.fillStyle = '#ff2d55';
+        for (const lado of [-1, 1]) { g.beginPath(); g.ellipse(o.x + lado * o.s * 1.6, o.y, o.s, o.s * .38 * parpado, 0, 0, 7); g.fill(); }
+        g.fillStyle = '#fff'; g.shadowBlur = 0;
+        for (const lado of [-1, 1]) { g.beginPath(); g.arc(o.x + lado * o.s * 1.6, o.y, o.s * .18 * parpado, 0, 7); g.fill(); }
+        g.restore();
+      }
     }
     if (vivo) requestAnimationFrame(pintar);
   };
-  pintar();
-  const saltar = () => { if (saltado) return; saltado = true; abrir(); };
-  $('#saltar').addEventListener('click', e => { e.stopPropagation(); saltar(); });
-  intro.addEventListener('click', saltar);
-  addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') saltar(); }, { once: true });
-  let abierto = false;
+  requestAnimationFrame(pintar);
+
+  /* utilidades de la película */
+  const etq = $('#cap-etq'), txt = $('#cap-txt'), destello = $('#destello');
+  const escribir = async (el, texto, ms = 42) => {
+    el.innerHTML = '<span></span><i class="ct"></i>'; const s = el.firstChild;
+    for (const ch of texto) { s.textContent += ch; await espera(ms); }
+  };
+  const destellar = tipo => { destello.className = 'destello'; void destello.offsetWidth; destello.className = 'destello ' + tipo; };
+  const temblar = ms => { intro.classList.add('temblor'); setTimeout(() => intro.classList.remove('temblor'), ms); };
   async function abrir() {
     if (abierto) return; abierto = true;
     intro.classList.add('cortar');
     await new Promise(r => setTimeout(r, 450));
     intro.classList.add('abrir'); terminarIntro();
-    setTimeout(() => { vivo = false; intro.remove(); }, 1100);
+    setTimeout(() => { vivo = false; intro.remove(); }, 1200);
   }
-  // 1. consola de arranque
-  const term = $('#intro-term'), barra = $('#intro-barra'), pct = $('#intro-pct');
-  const lineas = ['> iniciando sistema JC-OS v3.0', '> cargando módulos: técnico <span class="ok">✓</span> tecnólogo <span class="ok">✓</span> ingeniero <span class="ok">✓</span>',
-                  '> compilando java 21 + spring boot ......... <span class="ok">OK</span>', '> conectando a la red global ............... <span class="ok">OK</span>', '> acceso concedido_'];
-  for (let i = 0; i < lineas.length && !saltado; i++) {
-    term.innerHTML += lineas[i] + '\n';
-    const v = Math.round((i + 1) / lineas.length * 100); barra.style.width = v + '%'; pct.textContent = v + '%';
-    await espera(i === lineas.length - 1 ? 380 : 260);
-  }
-  if (saltado) return;
-  // 2. salto al hiperespacio
-  term.classList.add('fuera'); $('#intro-carga').classList.add('fuera');
-  const t0 = performance.now();
-  await new Promise(r => { const acel = t => { const k = Math.min((t - t0) / 900, 1); rapidez = .004 + k * k * .06; if (k < 1 && !saltado) requestAnimationFrame(acel); else r(); }; requestAnimationFrame(acel); });
-  if (saltado) return;
-  $('#destello').classList.add('ya'); rapidez = .003;
-  // 3. nombre con glitch
-  const centro = $('#intro-centro'), nom = $('#intro-nombre'), real = 'JHON CERDA', sim = '01<>/#*+=';
-  centro.classList.add('ver');
-  for (let f = 0; f <= 18 && !saltado; f++) {
-    nom.textContent = [...real].map((c, i) => c === ' ' || f > i * 1.6 + 2 ? c : sim[Math.random() * sim.length | 0]).join('');
-    await espera(45);
-  }
-  nom.textContent = real;
-  await espera(1000);
-  // 4. láser y apertura
-  abrir();
+  const saltar = () => { if (saltado) return; saltado = true; pendientes.forEach(f => f()); abrir(); };
+  $('#saltar').addEventListener('click', e => { e.stopPropagation(); saltar(); });
+  intro.addEventListener('click', saltar);
+  const teclas = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { removeEventListener('keydown', teclas); saltar(); } };
+  addEventListener('keydown', teclas);
+  const tiempo = $('#tiempo');
+  requestAnimationFrame(() => requestAnimationFrame(() => { tiempo.style.transition = `width ${DURACION}ms linear`; tiempo.style.width = '100%'; }));
+
+  try {
+    /* 0. Arranque */
+    const boot = $('#boot');
+    for (const l of ['> iniciando simulación del año 2030...', '> cargando el mundo digital .......... <span class="ok">OK</span>',
+                     '> conectando millones de dispositivos . <span class="ok">OK</span>', '> despertando a la inteligencia artificial ...']) {
+      boot.innerHTML += l + '\n'; await espera(380);
+    }
+    await espera(300); boot.classList.add('fuera');
+
+    /* 1. El mundo digital */
+    etq.textContent = 'CAPÍTULO 01 · EL MUNDO DIGITAL';
+    await escribir(txt, 'Todo se volvió código.');
+    await espera(1200);
+
+    /* 2. La revolución de las máquinas */
+    meta = [255, 45, 85]; lluviaVel = 1; destellar('rojo'); temblar(600);
+    etq.className = 'alerta'; etq.textContent = '⚠ ALERTA · REVOLUCIÓN DE LA IA'; txt.className = 'rojo';
+    const sumarOjos = (async () => {
+      for (let i = 0; i < 30; i++) {
+        ojos.push({ x: Math.random() * W, y: Math.random() * Hh * .7, s: (6 + Math.random() * 12) * d, a: 0, meta: .5 + Math.random() * .5, fase: Math.random() * 9 });
+        await espera(55);
+      }
+    })();
+    await escribir(txt, 'Las máquinas aprendieron a pensar.');
+    await sumarOjos; temblar(400);
+    await espera(1300);
+
+    /* 3. El mundo laboral */
+    const caras = ['👨‍💼','👩‍⚕️','👷','👨‍🏫','👩‍💻','🧑‍🔧','👨‍🍳','🧑‍🌾','👩‍🔬','🧑‍✈️','👨‍🎨','🧑‍💼','👩‍🏭','👨‍⚖️','🧑‍🏫','👩‍🚒','👨‍🔬','🧑‍💻','👩‍🎤','👨‍🔧','👩‍💼','🧑‍🚀','👨‍⚕️','👩‍🌾'];
+    const emp = $('#empleos');
+    emp.innerHTML = caras.map(c => `<div class="puesto"><div><span>${c}</span><span>🤖</span></div></div>`).join('') +
+      '<div class="automatiza">AUTOMATIZANDO EMPLEOS <i><b id="auto"></b></i></div>';
+    emp.classList.add('ver');
+    etq.textContent = '⚠ CAPÍTULO 02 · EL MUNDO LABORAL';
+    const puestos = $$('.puesto', emp), orden = [...puestos.keys()].sort(() => Math.random() - .5);
+    requestAnimationFrame(() => requestAnimationFrame(() => $('#auto').style.width = '100%'));
+    const voltear = (async () => { for (const i of orden) { puestos[i].classList.add('robot'); await espera(85); } })();
+    await escribir(txt, 'Y el trabajo cambió para siempre.');
+    await voltear;
+    await espera(1100);
+
+    /* 4. Llega el héroe */
+    destellar('blanco'); meta = [0, 229, 255]; lluviaVel = .45;
+    ojos.forEach(o => o.meta = 0);
+    emp.classList.remove('ver');
+    etq.className = ''; etq.textContent = 'CAPÍTULO 03 · LA RESPUESTA'; txt.className = '';
+    const holo = $('#holo'), hud = $('#hud'), hudI = $('#hud-izq');
+    holo.classList.add('ver');
+    const analizar = (async () => {
+      for (const l of ['> ESCANEANDO SUJETO...', '> HUMANO DETECTADO <span class="ok">✓</span>', '> HARDWARE ...... <span class="ok">100%</span>',
+                       '> SOFTWARE ...... <span class="ok">100%</span>', '> IA ............ <span class="ok">DOMINADA</span>', '> ESTADO: <span class="heroe">HÉROE</span>']) {
+        hud.innerHTML += l + '\n'; await espera(400);
+      }
+    })();
+    const niveles = (async () => { for (const l of ['TÉCNICO <span class="ok">■</span>', 'TECNÓLOGO <span class="ok">■</span>', 'INGENIERO <span class="ok">■</span>']) { hudI.innerHTML += l + '\n'; await espera(560); } })();
+    await escribir(txt, 'Pero alguien aprendió a dominarlas.');
+    await analizar; await niveles;
+    holo.classList.add('listo');
+    await espera(1500);
+
+    /* 5. Título */
+    destellar('blanco');
+    $('#cap').style.opacity = 0; holo.style.opacity = 0;
+    modo = 'hiper';
+    const t0 = performance.now();
+    await new Promise(r => { const acel = t => { const k = Math.min((t - t0) / 1000, 1); rapidez = .004 + k * k * .07; if (k < 1 && !saltado) requestAnimationFrame(acel); else r(); }; requestAnimationFrame(acel); });
+    if (saltado) return;
+    destellar('blanco'); rapidez = .004;
+    const centro = $('#intro-centro'), nom = $('#intro-nombre'), real = 'JHON CERDA', sim = '01<>/#*+=';
+    centro.classList.add('ver');
+    for (let f = 0; f <= 18; f++) {
+      nom.textContent = [...real].map((c, i) => c === ' ' || f > i * 1.6 + 2 ? c : sim[Math.random() * sim.length | 0]).join('');
+      await espera(45);
+    }
+    nom.textContent = real;
+    await escribir($('#intro-lema'), 'El humano que programa a las máquinas.', 38);
+    await espera(1700);
+    abrir();
+  } catch { /* la intro se saltó */ }
 })();
 
 /* ---------- Nombre letra por letra ---------- */
