@@ -63,7 +63,17 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opa
 .boot .ok{color:#00e5ff}.boot.fuera{opacity:0;filter:blur(8px)}
 .boot .ct{display:inline-block;width:.55em;height:1em;background:#22ff88;vertical-align:-.15em;animation:parpadeo .7s steps(1) infinite}
 @keyframes parpadeo{50%{opacity:0}}
-@media (max-width:760px){.boot{white-space:pre-wrap;right:6vw;font-size:.82rem;top:14vh}}
+.boot{left:50%;top:42%;translate:-50% -50%;width:min(92vw,880px);text-align:center;white-space:pre-wrap;font-size:clamp(1.05rem,2.3vw,1.55rem);line-height:1.5}
+@media (max-width:760px){.boot{font-size:1.02rem;top:40%}}
+.puerta{position:absolute;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:1.3rem;padding:1.5rem;text-align:center;background:radial-gradient(circle at 50% 45%,rgba(0,0,0,.35),rgba(0,0,0,.85) 70%);transition:opacity .6s}
+.puerta.fuera{opacity:0;pointer-events:none}
+.puerta small{font-family:var(--f-m);font-size:.78rem;letter-spacing:.35em;color:#22ff88;text-shadow:0 0 12px rgba(34,255,136,.7)}
+.puerta h1{font-family:var(--f-t);font-size:clamp(2rem,7vw,4.2rem);line-height:1;color:#fff;letter-spacing:-.02em}
+.puerta h1 b{background:linear-gradient(90deg,#22ff88,#00e5ff,#2f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn-entrar{font-family:var(--f-m);font-weight:700;font-size:1rem;letter-spacing:.12em;color:#04121a;padding:1.05rem 1.9rem;border-radius:999px;background:linear-gradient(90deg,#22ff88,#00e5ff);box-shadow:0 0 0 0 rgba(0,229,255,.7),0 0 40px rgba(0,229,255,.45);animation:latido 1.8s infinite}
+@keyframes latido{70%{box-shadow:0 0 0 22px rgba(0,229,255,0),0 0 40px rgba(0,229,255,.45)}100%{box-shadow:0 0 0 0 rgba(0,229,255,0),0 0 40px rgba(0,229,255,.45)}}
+.btn-mudo{font-family:var(--f-m);font-size:.78rem;letter-spacing:.12em;color:#8a94a6;text-decoration:underline;text-underline-offset:4px}
+.puerta-nota{font-size:.75rem;color:#6b7588;max-width:30ch}
 .cap{position:absolute;left:0;right:0;bottom:15vh;text-align:center;padding:0 6vw;transition:opacity .4s}
 .cap small{display:inline-block;font-family:var(--f-m);font-size:.72rem;letter-spacing:.35em;color:#00e5ff;border:1px solid currentColor;padding:.35rem .9rem;border-radius:4px;margin-bottom:1.1rem;min-height:1.9em}
 .cap small:empty{visibility:hidden}
@@ -429,6 +439,13 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
   <div class="laser"></div>
   <div class="destello" id="destello"></div>
   <div class="tiempo" id="tiempo"></div>
+  <div class="puerta" id="puerta">
+    <small>SIMULACIÓN · AÑO 2030</small>
+    <h1>La era de las <b>máquinas</b></h1>
+    <button class="btn-entrar" id="con-sonido">▶ ENTRAR 🔊 CON SONIDO</button>
+    <button class="btn-mudo" id="sin-sonido">entrar sin sonido</button>
+    <p class="puerta-nota">Sube el volumen. Dura menos de un minuto.</p>
+  </div>
   <button id="saltar">SALTAR INTRO ›</button>
 </div>
 <canvas id="universo" aria-hidden="true"></canvas><div class="velo"></div>
@@ -628,7 +645,7 @@ const intro = $('#intro');
 const terminarIntro = () => { document.body.classList.remove('intro-activa'); sessionStorage.setItem('intro', '1'); };
 if (quieto || sessionStorage.getItem('intro') || /sinintro/.test(location.search)) { intro.remove(); terminarIntro(); }
 else (async () => {
-  const DURACION = 37000;
+  const DURACION = 44000;
   let saltado = false, abierto = false;
   const pendientes = new Set();
   // espera que se cancela al saltar la intro
@@ -685,27 +702,86 @@ else (async () => {
   };
   requestAnimationFrame(pintar);
 
+  /* sonido: sintetizado con Web Audio, sin archivos */
+  const son = (() => {
+    let ctx = null, sal = null, zumbido = null;
+    const nada = () => {};
+    const tono = (tipo, f1, f2, dur, vol, cuando = 0) => {
+      const t = ctx.currentTime + cuando, o = ctx.createOscillator(), gg = ctx.createGain();
+      o.type = tipo; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(vol, t + .008); gg.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(gg).connect(sal); o.start(t); o.stop(t + dur + .02);
+    };
+    const ruido = (dur, f1, f2, vol) => {
+      const n = ctx.sampleRate * dur, b = ctx.createBuffer(1, n, ctx.sampleRate), datos = b.getChannelData(0);
+      for (let i = 0; i < n; i++) datos[i] = Math.random() * 2 - 1;
+      const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), gg = ctx.createGain(), t = ctx.currentTime;
+      s.buffer = b; fl.type = 'bandpass'; fl.Q.value = 1.2;
+      fl.frequency.setValueAtTime(f1, t); fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      gg.gain.setValueAtTime(.0001, t); gg.gain.exponentialRampToValueAtTime(vol, t + dur * .75); gg.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      s.connect(fl).connect(gg).connect(sal); s.start(t);
+    };
+    const api = {
+      iniciar() {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        sal = ctx.createGain(); sal.gain.value = .9; sal.connect(ctx.destination);
+        // zumbido grave de fondo
+        const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), gg = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.value = 55; fl.type = 'lowpass'; fl.frequency.value = 180;
+        gg.gain.setValueAtTime(0, ctx.currentTime); gg.gain.linearRampToValueAtTime(.07, ctx.currentTime + 2);
+        o.connect(fl).connect(gg).connect(sal); o.start(); zumbido = { o, gg, fl };
+      },
+      tecla: () => tono('square', 1300 + Math.random() * 700, 0, .025, .025),
+      ok: () => { tono('sine', 880, 0, .09, .07); tono('sine', 1320, 0, .14, .07, .09); },
+      alarma: () => { for (let i = 0; i < 3; i++) tono('sawtooth', 420, 840, .55, .045, i * .6); },
+      golpe: () => { tono('sine', 140, 38, .9, .5); ruido(.35, 900, 120, .18); },
+      robot: () => tono('square', 260, 110, .07, .025),
+      escaneo: () => { tono('sine', 280, 1600, 1.3, .045); tono('sine', 1600, 280, 1.3, .03, 1.3); },
+      hiper: dur => { ruido(dur, 180, 5000, .35); tono('sawtooth', 60, 480, dur, .05); },
+      acorde: () => [220, 277.2, 329.6, 440].forEach((f, i) => tono('triangle', f, 0, 3.2, .06, i * .05)),
+      tension(f) { if (zumbido) { zumbido.o.frequency.linearRampToValueAtTime(f, ctx.currentTime + 1.5); } },
+      apagar() {
+        if (!ctx) return; const t = ctx.currentTime;
+        sal.gain.cancelScheduledValues(t); sal.gain.setValueAtTime(sal.gain.value, t); sal.gain.linearRampToValueAtTime(0, t + 1.2);
+        setTimeout(() => ctx.close(), 1400); ctx = null;
+      }
+    };
+    // sin sonido: todas las funciones quedan mudas
+    const mudo = Object.fromEntries(Object.keys(api).map(k => [k, nada]));
+    let activo = mudo;
+    return new Proxy({}, { get: (_, k) => k === 'activar' ? () => { api.iniciar(); activo = api; } : (...a) => { if (activo === mudo || ctx) activo[k](...a); } });
+  })();
+
   /* utilidades de la película */
   const etq = $('#cap-etq'), txt = $('#cap-txt'), destello = $('#destello');
   const escribir = async (el, texto, ms = 55) => {
     el.innerHTML = '<span></span><i class="ct"></i>'; const s = el.firstChild;
-    for (const ch of texto) { s.textContent += ch; await espera(ms); }
+    let n = 0;
+    for (const ch of texto) { s.textContent += ch; if (n++ % 2 === 0 && ch !== ' ') son.tecla(); await espera(ms); }
   };
   const destellar = tipo => { destello.className = 'destello'; void destello.offsetWidth; destello.className = 'destello ' + tipo; };
   const temblar = ms => { intro.classList.add('temblor'); setTimeout(() => intro.classList.remove('temblor'), ms); };
   async function abrir() {
     if (abierto) return; abierto = true;
-    intro.classList.add('cortar');
+    intro.classList.add('cortar'); son.hiper(.6); son.apagar();
     await new Promise(r => setTimeout(r, 450));
     intro.classList.add('abrir'); terminarIntro();
     setTimeout(() => { vivo = false; intro.remove(); }, 1200);
   }
   const saltar = () => { if (saltado) return; saltado = true; pendientes.forEach(f => f()); abrir(); };
   $('#saltar').addEventListener('click', e => { e.stopPropagation(); saltar(); });
-  intro.addEventListener('click', saltar);
-  const teclas = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { removeEventListener('keydown', teclas); saltar(); } };
+  intro.addEventListener('click', () => { if (!$('#puerta')) saltar(); });
+  const teclas = e => { if ($('#puerta')) return; if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { removeEventListener('keydown', teclas); saltar(); } };
   addEventListener('keydown', teclas);
-  const tiempo = $('#tiempo');
+  const tiempo = $('#tiempo'), puerta = $('#puerta');
+  // pantalla de inicio: el toque permite el sonido y deja a la persona lista para leer
+  await new Promise(r => {
+    const entrar = (conSonido, e) => { e.stopPropagation(); if (conSonido) son.activar(); puerta.classList.add('fuera'); setTimeout(() => puerta.remove(), 700); r(); };
+    $('#con-sonido').addEventListener('click', e => entrar(true, e));
+    $('#sin-sonido').addEventListener('click', e => entrar(false, e));
+    puerta.addEventListener('click', e => e.stopPropagation());
+  });
+  if (saltado) return;
   requestAnimationFrame(() => requestAnimationFrame(() => { tiempo.style.transition = `width ${DURACION}ms linear`; tiempo.style.width = '100%'; }));
 
   try {
@@ -713,21 +789,22 @@ else (async () => {
     const boot = $('#boot');
     const lineas = [['> iniciando simulación del año 2030...', ''], ['> cargando el mundo digital ..........', ' <span class="ok">OK</span>'],
                     ['> conectando millones de dispositivos .', ' <span class="ok">OK</span>'], ['> despertando a la inteligencia artificial ...', '']];
+    await espera(700);
     for (const [texto, fin] of lineas) {
-      const previo = boot.innerHTML;
-      for (let k = 1; k <= texto.length; k++) { boot.innerHTML = previo + texto.slice(0, k) + '<i class="ct"></i>'; await espera(30); }
+      boot.classList.remove('fuera');
+      for (let k = 1; k <= texto.length; k++) { boot.innerHTML = texto.slice(0, k) + '<i class="ct"></i>'; if (k % 2) son.tecla(); await espera(35); }
       await espera(350);
-      boot.innerHTML = previo + texto + fin + '\n'; await espera(750);
+      boot.innerHTML = texto + fin; if (fin) son.ok();
+      await espera(1500); boot.classList.add('fuera'); await espera(450);
     }
-    await espera(2000); boot.classList.add('fuera');
 
     /* 1. El mundo digital */
-    etq.textContent = 'CAPÍTULO 01 · EL MUNDO DIGITAL';
+    etq.textContent = 'CAPÍTULO 01 · EL MUNDO DIGITAL'; son.ok();
     await escribir(txt, 'Todo se volvió código.');
     await espera(2600);
 
     /* 2. La revolución de las máquinas */
-    meta = [255, 45, 85]; lluviaVel = 1; destellar('rojo'); temblar(600);
+    meta = [255, 45, 85]; lluviaVel = 1; destellar('rojo'); temblar(600); son.golpe(); son.alarma(); son.tension(82);
     etq.className = 'alerta'; etq.textContent = '⚠ ALERTA · REVOLUCIÓN DE LA IA'; txt.className = 'rojo';
     const sumarOjos = (async () => {
       const movil = innerWidth < 700;
@@ -737,7 +814,7 @@ else (async () => {
       }
     })();
     await escribir(txt, 'Las máquinas aprendieron a pensar.');
-    await sumarOjos; temblar(400);
+    await sumarOjos; temblar(400); son.golpe();
     await espera(2800);
 
     /* 3. El mundo laboral */
@@ -749,13 +826,13 @@ else (async () => {
     etq.textContent = '⚠ CAPÍTULO 02 · EL MUNDO LABORAL';
     const puestos = $$('.puesto', emp), orden = [...puestos.keys()].sort(() => Math.random() - .5);
     requestAnimationFrame(() => requestAnimationFrame(() => $('#auto').style.width = '100%'));
-    const voltear = (async () => { for (const i of orden) { puestos[i].classList.add('robot'); await espera(120); } })();
+    const voltear = (async () => { for (const i of orden) { puestos[i].classList.add('robot'); son.robot(); await espera(120); } })();
     await escribir(txt, 'Y el trabajo cambió para siempre.');
     await voltear;
     await espera(2500);
 
     /* 4. Llega el héroe */
-    destellar('blanco'); meta = [0, 229, 255]; lluviaVel = .45;
+    destellar('blanco'); meta = [0, 229, 255]; lluviaVel = .45; son.golpe(); son.escaneo(); son.tension(55);
     ojos.forEach(o => o.meta = 0);
     emp.classList.remove('ver');
     etq.className = ''; etq.textContent = 'CAPÍTULO 03 · LA RESPUESTA'; txt.className = '';
@@ -764,7 +841,7 @@ else (async () => {
     const analizar = (async () => {
       for (const l of ['> ESCANEANDO SUJETO...', '> HUMANO DETECTADO <span class="ok">✓</span>', '> HARDWARE ...... <span class="ok">100%</span>',
                        '> SOFTWARE ...... <span class="ok">100%</span>', '> IA ............ <span class="ok">DOMINADA</span>', '> ESTADO: <span class="heroe">HÉROE</span>']) {
-        hud.innerHTML += l + '\n'; await espera(650);
+        hud.innerHTML += l + '\n'; son.ok(); await espera(650);
       }
     })();
     const niveles = (async () => { for (const l of ['TÉCNICO <span class="ok">■</span>', 'TECNÓLOGO <span class="ok">■</span>', 'INGENIERO <span class="ok">■</span>']) { hudI.innerHTML += l + '\n'; await espera(900); } })();
@@ -776,7 +853,7 @@ else (async () => {
     /* 5. Título */
     destellar('blanco');
     $('#cap').style.opacity = 0; holo.style.opacity = 0;
-    modo = 'hiper';
+    modo = 'hiper'; son.hiper(1.2);
     const t0 = performance.now();
     await new Promise(r => { const acel = t => { const k = Math.min((t - t0) / 1000, 1); rapidez = .004 + k * k * .07; if (k < 1 && !saltado) requestAnimationFrame(acel); else r(); }; requestAnimationFrame(acel); });
     if (saltado) return;
@@ -787,7 +864,7 @@ else (async () => {
       nom.textContent = [...real].map((c, i) => c === ' ' || f > i * 1.6 + 2 ? c : sim[Math.random() * sim.length | 0]).join('');
       await espera(45);
     }
-    nom.textContent = real;
+    nom.textContent = real; son.golpe(); son.acorde();
     await escribir($('#intro-lema'), 'El humano que programa a las máquinas.', 50);
     await espera(2800);
     abrir();
