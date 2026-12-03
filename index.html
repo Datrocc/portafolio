@@ -304,7 +304,7 @@ section{position:relative}
 @media (max-width:900px){.orbita-zona{grid-template-columns:1fr}.planeta>span{width:36px;height:36px;border-radius:11px;font-size:1.1rem}.planeta img{width:22px;height:22px}}
 
 /* Experiencia: tarjetas que se voltean */
-.volteo-r{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4rem}
+.volteo-r{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
 .volteo{perspective:1400px;height:380px;cursor:pointer}
 .volteo .giro{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.3,.4,1)}
 .volteo:hover .giro,.volteo.vuelta .giro{transform:rotateY(180deg)}
@@ -533,6 +533,16 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
   <div class="cont">
     <div class="cab-sec rev"><h2><span class="grad">Experiencia</span></h2><span class="n">03 / toca para voltear</span></div>
     <div class="volteo-r">
+      <div class="volteo rev" tabindex="0" style="--c:#22ff88">
+        <div class="giro">
+          <div class="cara frente"><h3>Freelance</h3><span class="emp">Independiente · Todo el año</span><span class="anio">2026</span><span class="pista-v">voltear ↻</span></div>
+          <div class="cara reverso"><h4>// LO QUE HAGO</h4><div class="logros">
+            <div><span>💻</span>Desarrollo web</div><div><span>🧩</span>Apps a la medida</div>
+            <div><span>🛠️</span>Mantenimiento de PC</div><div><span>💿</span>Formateo y programas</div>
+            <div><span>📶</span>Redes y wifi</div><div><span>🔩</span>Ensamble y mejoras</div>
+          </div></div>
+        </div>
+      </div>
       <div class="volteo rev" tabindex="0" style="--c:#00e5ff">
         <div class="giro">
           <div class="cara frente"><h3>Aprendiz TIC</h3><span class="emp">Carboquímica SAS · 6 meses</span><span class="anio">2025</span><span class="pista-v">voltear ↻</span></div>
