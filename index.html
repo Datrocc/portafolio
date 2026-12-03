@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="oscuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jhon Javier Cerda Castro · Software e Infraestructura TI</title>
+<meta name="description" content="Técnico en mantenimiento de equipos, tecnólogo en desarrollo de software y estudiante de 9.º semestre de Ingeniería de Software. Cartagena, Colombia.">
+<meta property="og:title" content="Jhon Javier Cerda Castro">
+<meta property="og:description" content="Técnico · Tecnólogo · Futuro Ingeniero de Software">
+<meta property="og:image" content="img/foto.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%232f7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' text-anchor='middle' fill='%23000000'%3EJC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#000;--fondo-2:#0a0b0d;--tarjeta:rgba(255,255,255,.035);--borde:rgba(255,255,255,.09);
+  --texto:#eef2f5;--suave:#7d8794;--cian:#00e5ff;--violeta:#2f7bff;--rosa:#00e5ff;--ambar:#22ff88;--verde:#22ff88;
+  --grad:linear-gradient(110deg,#22ff88,var(--cian) 45%,var(--violeta));
+  --f-t:'Space Grotesk',system-ui,sans-serif;--f-x:'Inter',system-ui,sans-serif;--f-m:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+[data-tema="claro"]{--fondo:#f4f5fa;--fondo-2:#fff;--tarjeta:rgba(20,25,60,.04);--borde:rgba(20,25,60,.12);--texto:#0b0f1e;--suave:#5b6480}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--f-x);background:var(--fondo);color:var(--texto);line-height:1.5;overflow-x:hidden;transition:background .5s,color .5s}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--cian);color:#000}
+:focus-visible{outline:2px solid var(--cian);outline-offset:3px;border-radius:8px}
+.cont{width:min(1180px,100% - 2.5rem);margin-inline:auto}
+.grad{background:var(--grad);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 6s linear infinite}
+@keyframes brillo{to{background-position:200% center}}
+.mono{font-family:var(--f-m)}
+
+/* Grano y rejilla con linterna */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.rejilla{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--borde) 1px,transparent 1px),linear-gradient(90deg,var(--borde) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(380px circle at var(--mx,50%) var(--my,40%),#000,transparent 75%);mask-image:radial-gradient(380px circle at var(--mx,50%) var(--my,40%),#000,transparent 75%)}
+
+
+/* Universo tecnológico de fondo */
+#universo{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.velo{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.55) 100%)}
+@media print{#universo,.velo{display:none!important}}
+
+/* Intro de arranque */
+#intro{position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer}
+#intro .mitad{position:absolute;left:0;right:0;height:50.5%;background:#000;transition:transform 1s cubic-bezier(.85,0,.15,1)}
+#intro .mitad.arriba{top:0}#intro .mitad.abajo{bottom:0}
+#intro.abrir .mitad.arriba{transform:translateY(-100%)}#intro.abrir .mitad.abajo{transform:translateY(100%)}
+#intro-lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:1;transition:opacity .5s}
+.intro-capa{position:absolute;inset:0;z-index:2;display:grid;place-items:center;transition:opacity .4s}
+#intro.abrir .intro-capa,#intro.abrir #intro-lienzo{opacity:0}
+.intro-term{position:absolute;left:6vw;bottom:16vh;font-family:var(--f-m);font-size:clamp(.78rem,1.6vw,.95rem);color:#22ff88;white-space:pre;line-height:1.8;text-shadow:0 0 10px rgba(34,255,136,.6);transition:opacity .4s,filter .4s}
+.intro-term .ok{color:#00e5ff}
+.intro-term.fuera{opacity:0;filter:blur(6px)}
+.intro-carga{position:absolute;left:6vw;right:6vw;bottom:10vh;display:flex;align-items:center;gap:1rem;font-family:var(--f-m);font-size:.8rem;color:#00e5ff;transition:opacity .4s}
+.intro-carga span{flex:1;height:2px;background:rgba(0,229,255,.15);overflow:hidden}
+.intro-carga i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22ff88,#00e5ff);box-shadow:0 0 14px #00e5ff}
+.intro-carga.fuera{opacity:0}
+.intro-centro{text-align:center;opacity:0;transform:scale(1.4);filter:blur(12px);transition:opacity .6s,transform 1s cubic-bezier(.2,.8,.2,1),filter .6s}
+.intro-centro.ver{opacity:1;transform:none;filter:none}
+.intro-nombre{position:relative;font-family:var(--f-t);font-weight:700;font-size:clamp(3rem,12vw,10rem);line-height:.9;letter-spacing:-.04em;color:#fff;text-shadow:0 0 40px rgba(0,229,255,.5)}
+.intro-nombre::before,.intro-nombre::after{content:attr(data-texto);position:absolute;inset:0;opacity:.85}
+.intro-nombre::before{color:#00e5ff;animation:fallo1 1.6s infinite steps(1);mix-blend-mode:screen}
+.intro-nombre::after{color:#22ff88;animation:fallo2 1.3s infinite steps(1);mix-blend-mode:screen}
+@keyframes fallo1{0%{clip-path:inset(10% 0 70% 0);transform:translate(-6px,0)}20%{clip-path:inset(55% 0 20% 0);transform:translate(5px,0)}40%{clip-path:inset(0 0 100% 0)}60%{clip-path:inset(30% 0 45% 0);transform:translate(-4px,0)}80%{clip-path:inset(0 0 100% 0)}}
+@keyframes fallo2{0%{clip-path:inset(70% 0 5% 0);transform:translate(6px,0)}25%{clip-path:inset(0 0 100% 0)}50%{clip-path:inset(15% 0 60% 0);transform:translate(-5px,0)}75%{clip-path:inset(0 0 100% 0)}}
+.intro-sub{font-family:var(--f-m);font-size:clamp(.7rem,1.6vw,1rem);letter-spacing:.5em;color:#7d8794;margin-top:1.2rem}
+.intro-sub b{color:#00e5ff;font-weight:500}
+.laser{position:absolute;left:50%;top:50%;z-index:3;height:2px;width:0;translate:-50% -50%;background:#fff;box-shadow:0 0 20px #00e5ff,0 0 60px #00e5ff;transition:width .45s cubic-bezier(.7,0,.3,1),opacity .3s .9s}
+#intro.cortar .laser{width:100%}
+#intro.abrir .laser{opacity:0}
+.destello{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
+.destello.ya{animation:destello .7s ease-out}
+@keyframes destello{0%{opacity:.9}100%{opacity:0}}
+#saltar{position:absolute;top:1.6rem;right:1.6rem;z-index:5;font-family:var(--f-m);font-size:.78rem;color:#7d8794;padding:.5rem .9rem;border:1px solid rgba(255,255,255,.12);border-radius:999px;transition:.25s}
+#saltar:hover{color:#000;background:#00e5ff;border-color:#00e5ff}
+#intro.abrir #saltar{opacity:0}
+.intro-activa .nombre .l,.intro-activa .perfil-chip{animation-play-state:paused}
+.intro-activa{overflow:hidden}
+
+/* Cursor */
+.cursor{position:fixed;top:0;left:0;width:18px;height:18px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:95;transition:width .3s,height .3s;translate:-50% -50%}
+.cursor.grande{width:70px;height:70px}
+.cursor[hidden]{display:none}
+
+/* Cabecera */
+header{position:fixed;inset:0 0 auto;z-index:60;padding:1rem 0;transition:transform .4s}
+header.oculta{transform:translateY(-110%)}
+.barra{display:flex;justify-content:space-between;align-items:center;padding:.55rem .6rem .55rem 1rem;border-radius:999px;border:1px solid var(--borde);background:color-mix(in srgb,var(--fondo) 65%,transparent);backdrop-filter:blur(16px)}
+.logo{font-family:var(--f-t);font-weight:700;display:flex;align-items:center;gap:.5rem}
+.logo i{font-style:normal;width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#05060b;font-size:.8rem}
+.barra ul{display:flex;list-style:none;gap:.2rem}
+.barra ul a{display:block;padding:.45rem .9rem;border-radius:999px;font-size:.88rem;color:var(--suave);transition:.25s}
+.barra ul a:hover,.barra ul a.actual{color:var(--fondo);background:var(--texto)}
+.acc{display:flex;gap:.4rem}
+.icb{width:38px;height:38px;border-radius:50%;border:1px solid var(--borde);display:grid;place-items:center;transition:.25s}
+.icb:hover{background:var(--texto);color:var(--fondo)}
+@media (max-width:860px){.barra ul{display:none}}
+#progreso{position:fixed;top:0;left:0;height:2px;width:0;background:var(--grad);z-index:61}
+
+/* Portada */
+.hero{min-height:100svh;position:relative;display:flex;align-items:center;padding:120px 0 40px;overflow:hidden}
+.aurora{position:absolute;inset:0;z-index:-1;filter:blur(110px);opacity:.3}
+.aurora span{position:absolute;border-radius:50%;animation:mover 18s ease-in-out infinite alternate}
+.aurora span:nth-child(1){width:46vw;height:46vw;background:#003b4d;top:-10%;left:-10%}
+.aurora span:nth-child(2){width:40vw;height:40vw;background:#0a2a6b;top:20%;right:-12%;animation-delay:-6s}
+.aurora span:nth-child(3){width:30vw;height:30vw;background:#003322;bottom:-15%;left:30%;animation-delay:-12s}
+[data-tema="claro"] .aurora{opacity:.28}
+@keyframes mover{to{transform:translate(8vw,6vh) scale(1.2)}}
+.hero-r{display:grid;grid-template-columns:1.35fr .8fr;gap:2rem;align-items:center}
+.hola{font-family:var(--f-m);color:var(--cian);font-size:.95rem;display:flex;align-items:center;gap:.6rem}
+.hola::before{content:"";width:40px;height:1px;background:var(--cian)}
+.nombre{font-family:var(--f-t);font-weight:700;font-size:clamp(2.6rem,7.2vw,6.6rem);line-height:.9;letter-spacing:-.045em;margin:1rem 0 1.6rem}
+.nombre .linea{display:block;overflow:hidden;padding-bottom:.06em;white-space:nowrap}
+.nombre .l{display:inline-block;transform:translateY(110%);animation:subir .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 40ms + var(--base,0ms))}
+.nombre .contorno{color:transparent;-webkit-text-stroke:2px var(--texto)}
+@keyframes subir{to{transform:none}}
+.rol{font-family:var(--f-m);font-size:clamp(1rem,2.4vw,1.5rem);display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+.rol .etq{padding:.35rem .8rem;border-radius:8px;background:var(--texto);color:var(--fondo);font-weight:700;font-size:.8em}
+#mezcla{color:var(--cian);min-width:12ch}
+.hero-cta{display:flex;gap:.8rem;margin-top:2.2rem;flex-wrap:wrap}
+.btn{position:relative;display:inline-flex;align-items:center;gap:.6rem;padding:1rem 1.6rem;border-radius:999px;font-weight:600;overflow:hidden;isolation:isolate;transition:transform .25s}
+.btn.lleno{background:var(--texto);color:var(--fondo)}
+.btn.lleno::before{content:"";position:absolute;inset:0;background:var(--grad);transform:translateY(101%);transition:transform .4s cubic-bezier(.2,.8,.2,1);z-index:-1}
+.btn.lleno:hover::before{transform:none}
+.btn.borde{border:1px solid var(--borde)}
+.btn.borde:hover{border-color:var(--texto)}
+.retrato{position:relative;aspect-ratio:.86;width:min(380px,80vw);margin-inline:auto;transform-style:preserve-3d;transition:transform .3s ease-out}
+.retrato .mancha{position:absolute;inset:0;z-index:1;border-radius:42% 58% 63% 37% / 41% 44% 56% 59%;overflow:hidden;animation:mancha 10s ease-in-out infinite;box-shadow:0 30px 80px -20px rgba(0,229,255,.35)}
+.retrato .mancha::before{content:"";position:absolute;inset:-4px;background:var(--grad);z-index:-1}
+.retrato img{width:100%;height:100%;object-fit:cover;border-radius:inherit;scale:.97}
+@keyframes mancha{50%{border-radius:58% 42% 38% 62% / 55% 61% 39% 45%}}
+.sticker{position:absolute;font-family:var(--f-m);font-size:.78rem;font-weight:700;padding:.45rem .8rem;border-radius:10px;transform:translateZ(60px) rotate(var(--r));box-shadow:0 10px 30px -10px rgba(0,0,0,.6);animation:flotar 5s ease-in-out infinite}
+.sticker.s1{top:8%;left:-12%;background:#22ff88;color:#001a0c;--r:-8deg}
+.sticker.s2{top:44%;right:-14%;background:#00e5ff;color:#00161a;--r:6deg;animation-delay:-1.7s}
+.sticker.s3{bottom:6%;left:-6%;background:#2f7bff;color:#fff;--r:-4deg;animation-delay:-3.4s}
+@keyframes flotar{50%{translate:0 -12px}}
+.indicador{position:absolute;bottom:2rem;left:50%;translate:-50% 0;font-family:var(--f-m);font-size:.75rem;color:var(--suave);display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.indicador i{width:1px;height:46px;background:linear-gradient(var(--cian),transparent);animation:gota 2s infinite}
+@keyframes gota{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:900px){.hero-r{grid-template-columns:1fr}.hero-r>div:last-child{order:-1}.retrato{width:min(230px,60vw)}.indicador{display:none}.sticker.s1{left:-18%}.sticker.s2{right:-22%}}
+
+/* Cinta */
+.cinta{padding:1.4rem 0;background:var(--texto);color:var(--fondo);transform:rotate(-2deg) scale(1.04);margin:2rem 0;overflow:hidden}
+.cinta .pista-c{display:flex;gap:2.5rem;width:max-content;animation:correr 28s linear infinite;font-family:var(--f-t);font-weight:700;font-size:clamp(1.6rem,4vw,2.8rem);text-transform:uppercase;letter-spacing:-.02em;white-space:nowrap}
+.cinta .pista-c span{display:flex;align-items:center;gap:2.5rem}
+.cinta .pista-c span::after{content:"✦";color:var(--violeta)}
+@keyframes correr{to{transform:translateX(-50%)}}
+
+/* Títulos de sección */
+section{position:relative}
+.sec{padding:120px 0}
+.cab-sec{display:flex;align-items:end;justify-content:space-between;gap:2rem;flex-wrap:wrap;margin-bottom:3rem}
+.cab-sec h2{font-family:var(--f-t);font-weight:700;font-size:clamp(2.6rem,7vw,5.5rem);line-height:.9;letter-spacing:-.04em}
+.cab-sec .n{font-family:var(--f-m);font-size:.85rem;color:var(--suave);border:1px solid var(--borde);padding:.4rem .8rem;border-radius:999px}
+.rev{opacity:0;transform:translateY(50px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rev.visto{opacity:1;transform:none}
+
+/* Evolución: desplazamiento horizontal */
+#evolucion{position:relative}
+.fijo{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.evo-cab{padding:96px 0 0;display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap}
+.evo-cab h2{font-family:var(--f-t);font-size:clamp(2.2rem,5vw,4rem);line-height:.95;letter-spacing:-.04em}
+.nivel{font-family:var(--f-m);font-size:.85rem;display:flex;align-items:center;gap:.8rem}
+.nivel .xp{width:180px;height:8px;border-radius:99px;background:var(--borde);overflow:hidden}
+.nivel .xp i{display:block;height:100%;width:0;background:var(--grad);border-radius:inherit}
+.pista{flex:1;display:flex;align-items:center;will-change:transform}
+.etapa{flex:none;width:100vw;padding:0 max(1.25rem,calc((100vw - 1180px)/2));display:grid;grid-template-columns:.85fr 1.15fr;gap:3rem;align-items:center}
+.etapa .izq{position:relative}
+.etapa .grande{font-family:var(--f-t);font-weight:700;font-size:clamp(7rem,16vw,14rem);line-height:.8;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--c) 70%,transparent);position:absolute;top:-.35em;left:-.05em;z-index:-1;opacity:.6}
+.etapa .emo{font-size:4rem;display:inline-block;filter:drop-shadow(0 10px 30px var(--c));animation:flotar 4s ease-in-out infinite}
+.etapa h3{font-family:var(--f-t);font-size:clamp(2.2rem,4.5vw,3.6rem);line-height:1;letter-spacing:-.03em;margin:.8rem 0 .4rem}
+.etapa .que{color:var(--suave);font-size:1.05rem}
+.etapa .sello{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.2rem;padding:.5rem .9rem;border-radius:999px;background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);font-family:var(--f-m);font-size:.8rem;color:var(--c)}
+.barra-xp{margin-top:1.4rem;max-width:360px}
+.barra-xp div{display:flex;justify-content:space-between;font-family:var(--f-m);font-size:.75rem;color:var(--suave);margin-bottom:.4rem}
+.barra-xp span{display:block;height:10px;border-radius:99px;background:var(--borde);overflow:hidden}
+.barra-xp span i{display:block;height:100%;width:var(--v);background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff));border-radius:inherit;box-shadow:0 0 18px var(--c)}
+.habs{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.hab{aspect-ratio:1;border-radius:22px;border:1px solid var(--borde);background:var(--tarjeta);backdrop-filter:blur(6px);display:flex;flex-direction:column;justify-content:space-between;padding:1rem;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,background .3s;position:relative;overflow:hidden}
+.hab .e{font-size:2rem;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.hab b{font-size:.92rem;line-height:1.2}
+.hab small{display:block;font-weight:400;color:var(--suave);font-size:.74rem;margin-top:.2rem}
+.hab::after{content:"";position:absolute;inset:auto -30% -60% -30%;height:80%;background:radial-gradient(closest-side,var(--c),transparent);opacity:0;transition:opacity .4s}
+.hab:hover{transform:translateY(-8px) rotate(-1.5deg);border-color:var(--c)}
+.hab:hover::after{opacity:.35}
+.hab:hover .e{transform:scale(1.3) rotate(-10deg)}
+.herr-etapa{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1.4rem}
+.mini{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .65rem .3rem .3rem;border-radius:999px;border:1px solid var(--borde);font-size:.76rem;background:var(--tarjeta)}
+.mini .lg{width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.72rem;overflow:hidden}
+.mini .lg img{width:15px;height:15px}
+@media (max-width:980px){
+  .fijo{position:static;height:auto}
+  .pista{flex-direction:column;transform:none!important}
+  .etapa{width:100%;grid-template-columns:1fr;padding:3.5rem 1.25rem;gap:1.6rem}
+  .habs{grid-template-columns:repeat(2,1fr)}
+  .hab{aspect-ratio:auto;min-height:120px}
+  .evo-cab{padding:90px 1.25rem 0}
+  .nivel{display:none}
+}
+
+/* Órbita de herramientas */
+.orbita-zona{display:grid;grid-template-columns:.8fr 1.2fr;gap:2rem;align-items:center}
+.orbita-zona p{color:var(--suave);font-size:1.05rem;max-width:380px}
+.leyenda-o{display:grid;gap:.6rem;margin-top:1.6rem}
+.leyenda-o button{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;border-radius:14px;border:1px solid var(--borde);text-align:left;transition:.25s;font-weight:500}
+.leyenda-o button i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.leyenda-o button:hover,.leyenda-o button.activo{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.orbita{position:relative;width:min(600px,92vw);aspect-ratio:1;margin-inline:auto}
+.nucleo{position:absolute;inset:38%;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-family:var(--f-t);font-weight:700;font-size:clamp(1.2rem,3vw,2rem);color:#05060b;box-shadow:0 0 80px rgba(0,229,255,.55);animation:latir 3s ease-in-out infinite}
+@keyframes latir{50%{box-shadow:0 0 120px rgba(47,123,255,.7);transform:scale(1.04)}}
+.aro{position:absolute;border-radius:50%;border:1px dashed var(--borde);animation:rotar var(--t) linear infinite;transition:opacity .3s,border-color .3s}
+.aro.a1{inset:24%;--t:26s}.aro.a2{inset:11%;--t:40s;animation-direction:reverse}.aro.a3{inset:0;--t:60s}
+.orbita:hover .aro,.orbita:hover .planeta>span{animation-play-state:paused}
+@keyframes rotar{to{transform:rotate(360deg)}}
+.planeta{position:absolute;top:50%;left:50%;width:0;height:0;transform:rotate(var(--a)) translateX(var(--rad)) rotate(calc(-1 * var(--a)))}
+.planeta>span{position:absolute;translate:-50% -50%;width:54px;height:54px;border-radius:16px;background:#fff;display:grid;place-items:center;font-size:1.5rem;box-shadow:0 8px 24px -8px rgba(0,0,0,.6),0 0 0 3px color-mix(in srgb,var(--c) 70%,transparent);animation:rotar var(--t) linear infinite reverse;transition:scale .3s}
+.aro.a2 .planeta>span{animation-direction:normal}
+.planeta img{width:32px;height:32px}
+.planeta>span:hover{scale:1.3;z-index:5}
+.planeta>span::after{content:attr(data-n);position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;white-space:nowrap;font-size:.72rem;font-family:var(--f-m);padding:.2rem .5rem;border-radius:6px;background:var(--texto);color:var(--fondo);opacity:0;transition:.2s;pointer-events:none}
+.planeta>span:hover::after{opacity:1}
+.orbita.filtro .aro{opacity:.15}
+.orbita.filtro .aro.encendido{opacity:1;border-color:var(--c)}
+@media (max-width:900px){.orbita-zona{grid-template-columns:1fr}.planeta>span{width:40px;height:40px;border-radius:12px}.planeta img{width:24px;height:24px}}
+
+/* Experiencia: tarjetas que se voltean */
+.volteo-r{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4rem}
+.volteo{perspective:1400px;height:380px;cursor:pointer}
+.volteo .giro{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.3,.4,1)}
+.volteo:hover .giro,.volteo.vuelta .giro{transform:rotateY(180deg)}
+.cara{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:2rem;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--borde)}
+.frente{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,var(--fondo-2)),var(--fondo-2) 60%)}
+.frente .anio{font-family:var(--f-t);font-weight:700;font-size:7rem;line-height:.8;color:transparent;-webkit-text-stroke:1.5px var(--c);opacity:.7;margin-top:auto}
+.frente h3{font-family:var(--f-t);font-size:2rem;line-height:1;letter-spacing:-.02em}
+.frente .emp{color:var(--suave);margin-top:.4rem}
+.frente .pista-v{font-family:var(--f-m);font-size:.75rem;color:var(--suave);position:absolute;right:1.6rem;bottom:1.6rem;display:flex;align-items:center;gap:.4rem}
+.reverso{transform:rotateY(180deg);background:var(--fondo-2);justify-content:center}
+.reverso h4{font-family:var(--f-m);font-size:.8rem;color:var(--c);margin-bottom:1rem}
+.logros{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+.logros div{display:flex;align-items:center;gap:.6rem;padding:.8rem;border-radius:14px;background:var(--tarjeta);border:1px solid var(--borde);font-size:.88rem;font-weight:500}
+.logros span{font-size:1.3rem}
+@media (max-width:900px){.volteo-r{grid-template-columns:1fr}.volteo{height:340px}}
+
+/* Proyecto: bento */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:170px;gap:1rem}
+.celda{border-radius:24px;border:1px solid var(--borde);background:var(--tarjeta);padding:1.4rem;position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.celda:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--violeta) 60%,transparent)}
+.celda::before{content:"";position:absolute;inset:0;background:radial-gradient(300px circle at var(--x,50%) var(--y,50%),rgba(0,229,255,.14),transparent 50%);opacity:0;transition:opacity .3s}
+.celda:hover::before{opacity:1}
+.celda.principal{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(140deg,rgba(0,229,255,.12),rgba(47,123,255,.1) 50%,rgba(34,255,136,.06))}
+.celda.principal h3{font-family:var(--f-t);font-size:clamp(2.6rem,5vw,4.2rem);line-height:.9;letter-spacing:-.04em}
+.celda.principal p{color:var(--suave);max-width:340px;margin-top:.6rem}
+.celda.ancha{grid-column:span 2}
+.celda .e{font-size:2.2rem;display:block;transition:transform .4s}
+.celda:hover .e{transform:scale(1.2) rotate(-8deg)}
+.celda b{display:block;font-family:var(--f-t);font-size:1.2rem;margin-top:.6rem}
+.celda small{color:var(--suave);font-size:.82rem}
+.celda .cifra-g{font-family:var(--f-t);font-weight:700;font-size:4.6rem;line-height:.85}
+.ventana{position:absolute;right:-30px;bottom:-30px;width:62%;border-radius:14px;border:1px solid var(--borde);background:var(--fondo-2);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform:rotate(-6deg);transition:transform .5s}
+.celda.principal:hover .ventana{transform:rotate(-2deg) translateY(-8px)}
+.ventana .bv{display:flex;gap:5px;padding:.6rem .8rem;border-bottom:1px solid var(--borde)}
+.ventana .bv i{width:9px;height:9px;border-radius:50%;background:var(--borde)}
+.ventana pre{font-family:var(--f-m);font-size:.7rem;padding:.8rem 1rem;color:var(--suave);line-height:1.6}
+.ventana pre b{color:var(--violeta);font-weight:700}.ventana pre em{color:var(--cian);font-style:normal}
+@media (max-width:900px){.bento{grid-template-columns:repeat(2,1fr)}.celda.principal{grid-row:span 2}.ventana{display:none}}
+
+/* Contacto */
+.contacto{text-align:center;padding:140px 0 100px;overflow:hidden}
+.gigante{font-family:var(--f-t);font-weight:700;font-size:clamp(3.4rem,13vw,11rem);line-height:.85;letter-spacing:-.05em;display:inline-block;position:relative;color:transparent;-webkit-text-stroke:2px var(--texto);background:var(--grad);background-size:0% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;transition:background-size .8s cubic-bezier(.2,.8,.2,1)}
+.gigante:hover,.gigante.lleno{background-size:100% 100%}
+.cita{max-width:640px;margin:1.6rem auto 3rem;color:var(--suave);font-size:1.05rem}
+.cita b{color:var(--texto);font-weight:500}
+.botones-c{display:flex;justify-content:center;gap:1.4rem;flex-wrap:wrap}
+.circulo{width:150px;height:150px;border-radius:50%;border:1px solid var(--borde);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;transition:background .35s,color .35s,border-color .35s;position:relative}
+.circulo span{font-size:2rem}
+.circulo b{font-size:.92rem}
+.circulo small{font-size:.68rem;color:var(--suave);font-family:var(--f-m)}
+.circulo:hover{background:var(--texto);color:var(--fondo);border-color:var(--texto)}
+.circulo:hover small{color:var(--fondo)}
+footer{padding:2rem 0;border-top:1px solid var(--borde);font-size:.82rem;color:var(--suave)}
+footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+#aviso{position:fixed;bottom:24px;left:50%;translate:-50% 180%;padding:.8rem 1.3rem;border-radius:999px;background:var(--texto);color:var(--fondo);font-weight:600;z-index:96;transition:translate .5s cubic-bezier(.2,.8,.2,1.3)}
+#aviso.visible{translate:-50% 0}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rev{opacity:1;transform:none}.nombre .l{transform:none}
+  .fijo{position:static;height:auto}.pista{flex-direction:column;transform:none!important}.etapa{width:100%;padding:3rem 1.25rem}
+}
+@media print{
+  :root,[data-tema]{--fondo:#fff;--fondo-2:#fff;--texto:#111;--suave:#444;--borde:#ccc;--tarjeta:#fff}
+  @page{margin:12mm}
+  #intro,.cursor,header,#progreso,.rejilla,.aurora,.indicador,.cinta,.sticker,.hero-cta,#herramientas,.botones-c,footer,#aviso,.ventana,.pista-v,.nivel{display:none!important}
+  body::after{display:none}
+  .grad{color:#111;background:none;-webkit-text-fill-color:#111}
+  .nombre{font-size:30pt}.nombre .l{transform:none;animation:none}.nombre .contorno{-webkit-text-stroke:0;color:#111}
+  .hero{min-height:0;padding:0}.hero-r{grid-template-columns:1fr 100px}.retrato{width:100px}.hero-r>div:last-child{order:2}
+  .rev{opacity:1!important;transform:none!important}
+  .sec,.contacto{padding:10pt 0}.cab-sec{margin-bottom:6pt}.cab-sec h2{font-size:18pt}
+  .fijo{position:static;height:auto}.pista{flex-direction:column;transform:none!important}.evo-cab{padding:0}
+  .etapa{width:100%;padding:6pt 0;grid-template-columns:1fr 2fr;break-inside:avoid}.etapa .grande{display:none}.etapa .emo{font-size:20pt}.etapa h3{font-size:16pt}
+  .hab{aspect-ratio:auto;padding:5pt;border-radius:6px}.hab .e{font-size:13pt}
+  .volteo{height:auto}.volteo .giro{transform:none!important}.cara{position:static;backface-visibility:visible}.frente .anio{display:none}.reverso{transform:none}
+  .bento{grid-auto-rows:auto}.gigante{font-size:20pt;-webkit-text-stroke:0;color:#111}
+}
+</style>
+</head>
+<body class="intro-activa">
+<div id="intro" aria-hidden="true">
+  <div class="mitad arriba"></div><div class="mitad abajo"></div>
+  <canvas id="intro-lienzo"></canvas>
+  <div class="intro-capa">
+    <div class="intro-term" id="intro-term"></div>
+    <div class="intro-carga" id="intro-carga"><span><i id="intro-barra"></i></span><b id="intro-pct">0%</b></div>
+    <div class="intro-centro" id="intro-centro">
+      <div class="intro-nombre" id="intro-nombre" data-texto="JHON CERDA">JHON CERDA</div>
+      <div class="intro-sub">TÉCNICO <b>·</b> TECNÓLOGO <b>·</b> INGENIERO</div>
+    </div>
+  </div>
+  <div class="laser"></div>
+  <div class="destello" id="destello"></div>
+  <button id="saltar">SALTAR ›</button>
+</div>
+<canvas id="universo" aria-hidden="true"></canvas><div class="velo"></div>
+<div class="rejilla" id="rejilla"></div>
+<div class="cursor" hidden></div>
+<div id="progreso"></div>
+
+<header id="cabecera">
+  <div class="cont barra">
+    <a href="#inicio" class="logo"><i>JC</i>Jhon Cerda</a>
+    <nav aria-label="Secciones"><ul id="menu">
+      <li><a href="#evolucion">Evolución</a></li>
+      <li><a href="#herramientas">Herramientas</a></li>
+      <li><a href="#experiencia">Experiencia</a></li>
+      <li><a href="#proyecto">Proyecto</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul></nav>
+    <div class="acc">
+      <button class="icb" id="imprimir" title="Guardar hoja de vida en PDF" aria-label="Guardar hoja de vida en PDF">⬇</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="cont hero-r">
+    <div>
+      <div class="hola">Hola, soy</div>
+      <h1 class="nombre" aria-label="Jhon Javier Cerda Castro">
+        <span class="linea" data-partir="Jhon Javier" style="--base:200ms"></span>
+        <span class="linea contorno" data-partir="Cerda Castro" style="--base:650ms"></span>
+      </h1>
+      <div class="rol"><span class="etq">&gt;_</span><span id="mezcla" aria-live="polite">TÉCNICO</span></div>
+      <div class="hero-cta">
+        <a href="#evolucion" class="btn lleno magnetico">Ver mi evolución →</a>
+        <a href="#contacto" class="btn borde magnetico">Contactar</a>
+      </div>
+    </div>
+    <div>
+      <div class="retrato" id="retrato">
+        <div class="mancha"><img src="img/foto.jpg" alt="Jhon Javier Cerda Castro" width="378" height="440"></div>
+        <span class="sticker s1">🔧 TÉCNICO</span>
+        <span class="sticker s2">💻 TECNÓLOGO</span>
+        <span class="sticker s3">🚀 INGENIERO 9.º</span>
+      </div>
+    </div>
+  </div>
+  <div class="indicador"><i></i>DESLIZA</div>
+</section>
+
+<div class="cinta" aria-hidden="true"><div class="pista-c" id="cinta"></div></div>
+
+<!-- Evolución: tres niveles en horizontal -->
+<section id="evolucion">
+  <div class="fijo">
+    <div class="cont evo-cab">
+      <h2>Mi <span class="grad">evolución</span></h2>
+      <div class="nivel"><span id="nivel-txt">NIVEL 1/3</span><span class="xp"><i id="nivel-xp"></i></span></div>
+    </div>
+    <div class="pista" id="pista"></div>
+  </div>
+</section>
+
+<!-- Herramientas en órbita -->
+<section class="sec" id="herramientas">
+  <div class="cont">
+    <div class="cab-sec rev"><h2>Mi <span class="grad">universo</span><br>de herramientas</h2><span class="n">02 / herramientas</span></div>
+    <div class="orbita-zona">
+      <div class="rev">
+        <p>Pasa el cursor por los planetas o elige una órbita.</p>
+        <div class="leyenda-o" id="leyenda"></div>
+      </div>
+      <div class="orbita rev" id="orbita"><div class="nucleo">JC</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Experiencia -->
+<section class="sec" id="experiencia">
+  <div class="cont">
+    <div class="cab-sec rev"><h2><span class="grad">Experiencia</span></h2><span class="n">03 / toca para voltear</span></div>
+    <div class="volteo-r">
+      <div class="volteo rev" tabindex="0" style="--c:#00e5ff">
+        <div class="giro">
+          <div class="cara frente"><h3>Aprendiz TIC</h3><span class="emp">Carboquímica SAS · 6 meses</span><span class="anio">2025</span><span class="pista-v">voltear ↻</span></div>
+          <div class="cara reverso"><h4>// LO QUE HICE</h4><div class="logros">
+            <div><span>🎧</span>Mesa de ayuda</div><div><span>🗂️</span>Directorio Activo</div>
+            <div><span>💾</span>Backups y Oracle</div><div><span>⭐</span>Lideré inventario TI</div>
+            <div><span>🧰</span>Alistar equipos</div><div><span>🌐</span>Monitoreo de red</div>
+          </div></div>
+        </div>
+      </div>
+      <div class="volteo rev" tabindex="0" style="--c:#2f7bff">
+        <div class="giro">
+          <div class="cara frente"><h3>Técnico en Sistemas</h3><span class="emp">COOMOTUR · Turbaco · 7 meses</span><span class="anio">2024</span><span class="pista-v">voltear ↻</span></div>
+          <div class="cara reverso"><h4>// LO QUE HICE</h4><div class="logros">
+            <div><span>🖥️</span>Infraestructura TI</div><div><span>🩺</span>Fallas de hardware</div>
+            <div><span>⚙️</span>Fallas de software</div><div><span>📈</span>Optimizar recursos</div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Proyecto -->
+<section class="sec" id="proyecto">
+  <div class="cont">
+    <div class="cab-sec rev"><h2>Proyecto <span class="grad">real</span></h2><span class="n">04 / en producción</span></div>
+    <div class="bento rev">
+      <div class="celda principal">
+        <div><h3>CICAD<br><span class="grad">Web</span></h3><p>Plataforma completa para una iglesia: miembros, eventos, donaciones y portal público.</p></div>
+        <div class="herr-etapa" id="stack-p"></div>
+        <div class="ventana" aria-hidden="true"><div class="bv"><i></i><i></i><i></i></div><pre><b>@RestController</b>
+<b>class</b> <em>EventosController</em> {
+  <b>@PreAuthorize</b>(...)
+  <b>@GetMapping</b>("/api/eventos")
+  ...
+}</pre></div>
+      </div>
+      <div class="celda"><span class="cifra-g grad">9</span><b>módulos</b><small>monolito modular</small></div>
+      <div class="celda"><span class="e">🔑</span><b>Login Google</b><small>OAuth2</small></div>
+      <div class="celda"><span class="e">💳</span><b>Pagos PayPal</b><small>donaciones en línea</small></div>
+      <div class="celda"><span class="e">🛡️</span><b>Ley 1581</b><small>datos personales</small></div>
+      <div class="celda ancha"><span class="e">🐳</span><b>Docker + CI/CD</b><small>GitHub Actions · pruebas con Testcontainers</small></div>
+      <div class="celda"><span class="e">🕓</span><b>Auditoría</b><small>historial de cambios</small></div>
+      <div class="celda"><span class="e">📱</span><b>Adaptable</b><small>celular y PC</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- Contacto -->
+<section class="contacto" id="contacto">
+  <div class="cont">
+    <h2 class="gigante rev" id="gigante">¿HABLAMOS?</h2>
+    <p class="cita rev">“Notable capacidad de aprendizaje, gran iniciativa y firme compromiso.” <b>— Coordinador TIC, Carboquímica</b></p>
+    <div class="botones-c rev">
+      <button class="circulo magnetico" id="correo"><span>✉️</span><b>Correo</b><small>copiar</small></button>
+      <a class="circulo magnetico" href="https://wa.me/573225830623" target="_blank" rel="noopener"><span>💬</span><b>WhatsApp</b><small>322 583 0623</small></a>
+      <a class="circulo magnetico" href="tel:+573225830623"><span>📞</span><b>Llamar</b><small>322 583 0623</small></a>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="cont"><span>© <span id="anio"></span> Jhon Javier Cerda Castro</span><span class="mono">Cartagena, Colombia</span></div></footer>
+<div id="aviso" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fino = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const raiz = document.documentElement;
+const CDN = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/';
+const esLogo = v => /^[a-z0-9]+$/.test(v);
+const img = v => esLogo(v) ? `<img src="${CDN}${v}/${v}-original.svg" alt="" loading="lazy">` : v;
+
+/* ---------- Datos ---------- */
+const H = {
+  java:['Java','java'], spring:['Spring Boot','spring'], react:['React','react'], ts:['TypeScript','typescript'], js:['JavaScript','javascript'],
+  html:['HTML','html5'], css:['CSS','css3'], pg:['PostgreSQL','postgresql'], oracle:['Oracle','oracle'], docker:['Docker','docker'],
+  git:['Git','git'], github:['GitHub','github'], actions:['GitHub Actions','githubactions'], intellij:['IntelliJ IDEA','intellij'],
+  maven:['Maven','maven'], linux:['Linux','linux'], windows:['Windows','windows8'], uml:['UML','🧭'], sql:['SQL','🗄️'],
+  ad:['Directorio Activo','🗂️'], red:['Redes LAN','🌐'], hw:['Hardware','🔧'], tickets:['Help Desk','🎧'], office:['Ofimática','📄'],
+  ia:['IA para programar','🤖'], scrum:['Scrum','🔁'],
+};
+const mini = k => `<span class="mini"><span class="lg">${img(H[k][1])}</span>${H[k][0]}</span>`;
+
+const etapas = [
+  { n:'01', emo:'🔧', c:'#22ff88', t:'Técnico', que:'Mantenimiento de Equipos de Cómputo', sello:'SENA · TITULADO', v:100,
+    caps:[['🖥️','Armar PCs','desde cero'],['🩺','Diagnosticar','hardware y software'],['🧹','Mantenimiento','preventivo y correctivo'],['💿','Instalar SO','Windows y Linux'],
+          ['📦','Despliegue masivo','imágenes de disco'],['🌐','Redes LAN','cableado y TCP/IP'],['💾','Backups','respaldo y recuperación'],['🎧','Soporte','mesa de ayuda']],
+    herr:['windows','linux','hw','red','ad','office'] },
+  { n:'02', emo:'💻', c:'#00e5ff', t:'Tecnólogo', que:'Análisis y Desarrollo de Software', sello:'SENA · TITULADO', v:100,
+    caps:[['📝','Requisitos','historias de usuario'],['🧭','UML','clases y casos de uso'],['🗄️','Bases de datos','modelo E-R y SQL'],['☕','Java','orientado a objetos'],
+          ['🔌','APIs REST','con Spring Boot'],['🎨','Interfaces web','HTML, CSS y React'],['🧪','Pruebas','unitarias e integración'],['🌿','Git','ramas y pull requests']],
+    herr:['java','spring','sql','html','css','js','git','uml'] },
+  { n:'03', emo:'🚀', c:'#2f7bff', t:'Ingeniero', que:'Ingeniería de Software · U. de Cartagena', sello:'9.º SEMESTRE · APTO PARA PASANTÍA', v:90,
+    caps:[['🏛️','Arquitectura','capas y módulos'],['🧩','Patrones','principios SOLID'],['⚡','Algoritmos','estructuras de datos'],['🔐','Seguridad','OAuth2 y OWASP'],
+          ['✅','Calidad','pruebas e ISO 25010'],['🐳','DevOps','Docker y CI'],['📊','Proyectos','Scrum y sprints'],['⚖️','Datos personales','Ley 1581']],
+    herr:['spring','react','ts','pg','docker','actions','scrum','ia'] },
+];
+
+const orbitas = [
+  { id:'a1', n:'Infraestructura y soporte', c:'#22ff88', ks:['windows','linux','ad','red','hw','tickets'] },
+  { id:'a2', n:'Backend y datos', c:'#00e5ff', ks:['java','spring','pg','oracle','sql','maven','intellij','uml'] },
+  { id:'a3', n:'Frontend y DevOps', c:'#2f7bff', ks:['react','ts','js','html','css','docker','git','github','actions','scrum','ia','office'] },
+];
+
+/* ---------- Intro de arranque ---------- */
+const intro = $('#intro');
+const terminarIntro = () => { document.body.classList.remove('intro-activa'); sessionStorage.setItem('intro', '1'); };
+if (quieto || sessionStorage.getItem('intro')) { intro.remove(); terminarIntro(); }
+else (async () => {
+  let saltado = false;
+  const espera = ms => new Promise(r => setTimeout(r, saltado ? 0 : ms));
+  const lz = $('#intro-lienzo'), g = lz.getContext('2d'), d = Math.min(devicePixelRatio || 1, 2);
+  let W = lz.width = innerWidth * d, Hh = lz.height = innerHeight * d, rapidez = .004, vivo = true;
+  const est = Array.from({ length: 700 }, () => ({ x: (Math.random() - .5) * 2, y: (Math.random() - .5) * 2, z: Math.random() }));
+  const pintar = () => {
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, W, Hh);
+    const cx = W / 2, cy = Hh / 2, f = W * .5;
+    for (const s of est) {
+      const za = s.z; s.z -= rapidez;
+      if (s.z <= .02) { s.x = (Math.random() - .5) * 2; s.y = (Math.random() - .5) * 2; s.z = 1; continue; }
+      const luz = 1 - s.z;
+      g.strokeStyle = `rgba(${s.x > 0 ? '0,229,255' : '34,255,136'},${luz})`; g.lineWidth = luz * 2.4 * d;
+      g.beginPath(); g.moveTo(cx + s.x / za * f, cy + s.y / za * f); g.lineTo(cx + s.x / s.z * f, cy + s.y / s.z * f); g.stroke();
+    }
+    if (vivo) requestAnimationFrame(pintar);
+  };
+  pintar();
+  const saltar = () => { if (saltado) return; saltado = true; abrir(); };
+  $('#saltar').addEventListener('click', e => { e.stopPropagation(); saltar(); });
+  intro.addEventListener('click', saltar);
+  addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') saltar(); }, { once: true });
+  let abierto = false;
+  async function abrir() {
+    if (abierto) return; abierto = true;
+    intro.classList.add('cortar');
+    await new Promise(r => setTimeout(r, 450));
+    intro.classList.add('abrir'); terminarIntro();
+    setTimeout(() => { vivo = false; intro.remove(); }, 1100);
+  }
+  // 1. consola de arranque
+  const term = $('#intro-term'), barra = $('#intro-barra'), pct = $('#intro-pct');
+  const lineas = ['> iniciando sistema JC-OS v3.0', '> cargando módulos: técnico <span class="ok">✓</span> tecnólogo <span class="ok">✓</span> ingeniero <span class="ok">✓</span>',
+                  '> compilando java 21 + spring boot ......... <span class="ok">OK</span>', '> conectando a la red global ............... <span class="ok">OK</span>', '> acceso concedido_'];
+  for (let i = 0; i < lineas.length && !saltado; i++) {
+    term.innerHTML += lineas[i] + '\n';
+    const v = Math.round((i + 1) / lineas.length * 100); barra.style.width = v + '%'; pct.textContent = v + '%';
+    await espera(i === lineas.length - 1 ? 380 : 260);
+  }
+  if (saltado) return;
+  // 2. salto al hiperespacio
+  term.classList.add('fuera'); $('#intro-carga').classList.add('fuera');
+  const t0 = performance.now();
+  await new Promise(r => { const acel = t => { const k = Math.min((t - t0) / 900, 1); rapidez = .004 + k * k * .06; if (k < 1 && !saltado) requestAnimationFrame(acel); else r(); }; requestAnimationFrame(acel); });
+  if (saltado) return;
+  $('#destello').classList.add('ya'); rapidez = .003;
+  // 3. nombre con glitch
+  const centro = $('#intro-centro'), nom = $('#intro-nombre'), real = 'JHON CERDA', sim = '01<>/#*+=';
+  centro.classList.add('ver');
+  for (let f = 0; f <= 18 && !saltado; f++) {
+    nom.textContent = [...real].map((c, i) => c === ' ' || f > i * 1.6 + 2 ? c : sim[Math.random() * sim.length | 0]).join('');
+    await espera(45);
+  }
+  nom.textContent = real;
+  await espera(1000);
+  // 4. láser y apertura
+  abrir();
+})();
+
+/* ---------- Nombre letra por letra ---------- */
+$$('[data-partir]').forEach(el => {
+  el.innerHTML = [...el.dataset.partir].map((ch, i) => `<span class="l" style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+});
+
+/* ---------- Texto que se descifra ---------- */
+const palabras = ['TÉCNICO', 'TECNÓLOGO', 'FUTURO INGENIERO', 'BACKEND JAVA', 'SOPORTE TI'];
+const simbolos = '!<>-_\\/[]{}=+*^?#01';
+const mezcla = $('#mezcla');
+const descifrar = destino => new Promise(fin => {
+  const desde = mezcla.textContent, largo = Math.max(desde.length, destino.length);
+  const cola = Array.from({ length: largo }, (_, i) => ({ a: desde[i] || '', b: destino[i] || '', ini: Math.random() * 12 | 0, fin: (Math.random() * 12 | 0) + 12 }));
+  let f = 0;
+  const cuadro = () => {
+    let listo = 0;
+    mezcla.textContent = cola.map(q => { if (f >= q.fin) { listo++; return q.b; } if (f >= q.ini) return simbolos[Math.random() * simbolos.length | 0]; return q.a; }).join('');
+    if (listo === cola.length) fin(); else { f++; requestAnimationFrame(cuadro); }
+  };
+  cuadro();
+});
+if (!quieto) (async () => { let i = 0; for (;;) { await new Promise(r => setTimeout(r, 2200)); i = (i + 1) % palabras.length; await descifrar(palabras[i]); } })();
+
+/* ---------- Cinta ---------- */
+const frase = ['Técnico', 'Tecnólogo', 'Ingeniero', 'Java', 'Spring Boot', 'Redes', 'Soporte TI', 'React'].map(p => `<span>${p}</span>`).join('');
+$('#cinta').innerHTML = frase + frase;
+
+/* ---------- Evolución ---------- */
+$('#pista').innerHTML = etapas.map(e => `
+  <article class="etapa" style="--c:${e.c}">
+    <div class="izq">
+      <span class="grande">${e.n}</span>
+      <span class="emo">${e.emo}</span>
+      <h3>${e.t}</h3>
+      <div class="que">${e.que}</div>
+      <span class="sello">● ${e.sello}</span>
+      <div class="barra-xp"><div><span>PROGRESO</span><span>${e.v}%</span></div><span><i style="--v:${e.v}%"></i></span></div>
+      <div class="herr-etapa">${e.herr.map(mini).join('')}</div>
+    </div>
+    <div class="habs">${e.caps.map(([em, t, s]) => `<div class="hab"><span class="e">${em}</span><b>${t}<small>${s}</small></b></div>`).join('')}</div>
+  </article>`).join('');
+const evo = $('#evolucion'), pista = $('#pista'), nivelTxt = $('#nivel-txt'), nivelXp = $('#nivel-xp');
+const horizontal = () => !quieto && innerWidth > 980;
+const medirEvo = () => { evo.style.height = horizontal() ? (pista.scrollWidth - innerWidth + innerHeight) + 'px' : ''; moverPista(); };
+function moverPista() {
+  if (!horizontal()) { pista.style.transform = ''; return; }
+  const total = evo.offsetHeight - innerHeight, p = Math.min(Math.max(-evo.getBoundingClientRect().top / total, 0), 1);
+  pista.style.transform = `translate3d(${-(pista.scrollWidth - innerWidth) * p}px,0,0)`;
+  nivelTxt.textContent = `NIVEL ${Math.min(3, Math.round(p * 2) + 1)}/3`;
+  nivelXp.style.width = (p * 100) + '%';
+}
+
+/* ---------- Órbita ---------- */
+const orbita = $('#orbita');
+orbitas.forEach(o => {
+  const aro = document.createElement('div');
+  aro.className = 'aro ' + o.id; aro.style.setProperty('--c', o.c); aro.dataset.o = o.id;
+  aro.innerHTML = o.ks.map((k, i) => `<div class="planeta" style="--a:${i * 360 / o.ks.length}deg;--rad:var(--r-${o.id})"><span data-n="${H[k][0]}">${img(H[k][1])}</span></div>`).join('');
+  orbita.appendChild(aro);
+});
+const radios = () => { const w = orbita.offsetWidth; orbita.style.setProperty('--r-a1', w * .26 + 'px'); orbita.style.setProperty('--r-a2', w * .39 + 'px'); orbita.style.setProperty('--r-a3', w * .5 + 'px'); };
+radios();
+$('#leyenda').innerHTML = orbitas.map(o => `<button data-o="${o.id}" style="--c:${o.c}"><i></i>${o.n} <small style="margin-left:auto;color:var(--suave)">${o.ks.length}</small></button>`).join('');
+$('#leyenda').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const ya = b.classList.contains('activo');
+  $$('#leyenda button').forEach(x => x.classList.toggle('activo', !ya && x === b));
+  orbita.classList.toggle('filtro', !ya);
+  $$('.aro', orbita).forEach(a => a.classList.toggle('encendido', !ya && a.dataset.o === b.dataset.o));
+});
+
+/* ---------- Proyecto ---------- */
+$('#stack-p').innerHTML = ['java', 'spring', 'react', 'ts', 'pg', 'docker', 'actions'].map(mini).join('');
+
+/* ---------- Experiencia: voltear al tocar ---------- */
+$$('.volteo').forEach(v => {
+  const voltear = () => v.classList.toggle('vuelta');
+  v.addEventListener('click', () => { if (!fino) voltear(); });
+  v.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); voltear(); } });
+});
+
+/* ---------- Tema ---------- */
+localStorage.removeItem('tema');
+
+/* ---------- Desplazamiento ---------- */
+const cab = $('#cabecera'), prog = $('#progreso'), enlaces = $$('#menu a'); let ultimo = 0;
+const alDesplazar = () => {
+  const y = scrollY;
+  prog.style.width = y / (raiz.scrollHeight - innerHeight) * 100 + '%';
+  cab.classList.toggle('oculta', y > ultimo && y > 300); ultimo = y;
+  moverPista();
+};
+addEventListener('scroll', alDesplazar, { passive: true });
+addEventListener('resize', () => { medirEvo(); radios(); });
+const secc = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) enlaces.forEach(a => a.classList.toggle('actual', a.hash === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+$$('main section[id]').forEach(s => secc.observe(s));
+const rev = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); rev.unobserve(e.target); } }), { threshold: .15 });
+$$('.rev').forEach(el => rev.observe(el));
+new IntersectionObserver(es => es.forEach(e => $('#gigante').classList.toggle('lleno', e.isIntersecting)), { threshold: 1 }).observe($('#gigante'));
+
+/* ---------- Ratón: linterna, cursor, imán, inclinación ---------- */
+const rejilla = $('#rejilla');
+addEventListener('pointermove', e => {
+  rejilla.style.setProperty('--mx', e.clientX + 'px'); rejilla.style.setProperty('--my', e.clientY + 'px');
+  const c = e.target.closest && e.target.closest('.celda'); if (c) { const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px'); }
+}, { passive: true });
+if (fino && !quieto) {
+  const cur = $('.cursor'); cur.hidden = false; let cx = 0, cy = 0, mx = 0, my = 0;
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  const seguir = () => { cx += (mx - cx) * .22; cy += (my - cy) * .22; cur.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(seguir); }; seguir();
+  document.addEventListener('pointerover', e => cur.classList.toggle('grande', !!e.target.closest('a,button,.hab,.volteo,.celda,.planeta span,.gigante')));
+  $$('.magnetico').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .3}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; });
+    b.addEventListener('pointerleave', () => b.style.transform = '');
+  });
+  const ret = $('#retrato');
+  ret.addEventListener('pointermove', e => { const r = ret.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; ret.style.transform = `perspective(900px) rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`; });
+  ret.addEventListener('pointerleave', () => ret.style.transform = '');
+}
+
+/* ---------- Contacto y PDF ---------- */
+let tA; const avisar = t => { const a = $('#aviso'); a.textContent = t; a.classList.add('visible'); clearTimeout(tA); tA = setTimeout(() => a.classList.remove('visible'), 2200); };
+$('#correo').addEventListener('click', async () => { try { await navigator.clipboard.writeText('cerda.castro.jhon@gmail.com'); avisar('✔ Correo copiado'); } catch { location.href = 'mailto:cerda.castro.jhon@gmail.com'; } });
+$('#imprimir').addEventListener('click', () => print());
+$('#anio').textContent = new Date().getFullYear();
+
+
+/* ---------- Universo tecnológico ---------- */
+(() => {
+  const lz = $('#universo'), g = lz.getContext('2d'), retrato = $('#retrato');
+  let W, Hh, R, estrellas = [], puntos = [], arcos = [], ang = 0, ultY = scrollY, vel = 0, px = 0, py = 0, tpx = 0, tpy = 0;
+  const N = 650, INCL = .38;
+  const medir = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; Hh = innerHeight; lz.width = W * d; lz.height = Hh * d; g.setTransform(d, 0, 0, d, 0, 0);
+    R = W < 900 ? Math.min(W * .46, Hh * .34) : Math.min(W * .27, Hh * .5);
+    estrellas = Array.from({ length: W < 900 ? 260 : 520 }, () => nueva(Math.random()));
+  };
+  const nueva = z => ({ x: (Math.random() - .5) * 2.4, y: (Math.random() - .5) * 2.4, z: z || 1 });
+  // puntos del planeta repartidos en espiral de Fibonacci
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = i * 2.39996;
+    puntos.push({ x: Math.cos(t) * r, y, z: Math.sin(t) * r, nodo: Math.random() < .06 });
+  }
+  const nodos = puntos.filter(p => p.nodo);
+  const nuevoArco = () => { const a = nodos[Math.random() * nodos.length | 0], b = nodos[Math.random() * nodos.length | 0]; return { a, b, t: 0, v: .006 + Math.random() * .01, col: Math.random() < .5 ? '0,229,255' : '34,255,136' }; };
+  for (let i = 0; i < 14; i++) { const a = nuevoArco(); a.t = Math.random(); arcos.push(a); }
+  const girar = p => {
+    const c = Math.cos(ang), s = Math.sin(ang), ci = Math.cos(INCL), si = Math.sin(INCL);
+    const x = p.x * c - p.z * s, z1 = p.x * s + p.z * c;
+    return { x, y: p.y * ci - z1 * si, z: p.y * si + z1 * ci };
+  };
+  const slerp = (a, b, t) => {
+    const d = Math.min(Math.max(a.x * b.x + a.y * b.y + a.z * b.z, -1), 1), om = Math.acos(d) || 1e-4, so = Math.sin(om);
+    const k1 = Math.sin((1 - t) * om) / so, k2 = Math.sin(t * om) / so, alto = 1 + .22 * Math.sin(Math.PI * t);
+    return { x: (a.x * k1 + b.x * k2) * alto, y: (a.y * k1 + b.y * k2) * alto, z: (a.z * k1 + b.z * k2) * alto };
+  };
+  addEventListener('pointermove', e => { tpx = (e.clientX / W - .5) * 30; tpy = (e.clientY / Hh - .5) * 30; }, { passive: true });
+  const cuadro = () => {
+    vel += ((scrollY - ultY) - vel) * .1; ultY = scrollY;
+    px += (tpx - px) * .05; py += (tpy - py) * .05;
+    g.clearRect(0, 0, W, Hh);
+    // estrellas en profundidad
+    const cx0 = W / 2 + px, cy0 = Hh / 2 + py, f = W * .45, rapidez = .0012 + Math.min(Math.abs(vel), 80) * .00025;
+    for (const s of estrellas) {
+      const zAnt = s.z; s.z -= rapidez;
+      if (s.z <= .05) { Object.assign(s, nueva(1)); continue; }
+      const x = cx0 + s.x / s.z * f, y = cy0 + s.y / s.z * f;
+      if (x < 0 || x > W || y < 0 || y > Hh) { Object.assign(s, nueva(1)); continue; }
+      const xa = cx0 + s.x / zAnt * f, ya = cy0 + s.y / zAnt * f, luz = Math.min(1, (1 - s.z) * 1.3);
+      g.strokeStyle = `rgba(${s.x > 0 ? '0,229,255' : '180,220,255'},${luz * .8})`; g.lineWidth = luz * 1.6;
+      g.beginPath(); g.moveTo(xa, ya); g.lineTo(x, y); g.stroke();
+    }
+    // posición del planeta: rodea la foto y luego queda al centro de la página
+    const r = retrato.getBoundingClientRect(), enHero = r.bottom > 0;
+    let gx = r.left + r.width / 2, gy = r.top + r.height / 2;
+    const k = Math.min(Math.max((Hh / 2 - gy) / (Hh * .6), 0), 1);
+    gx = gx + (W / 2 - gx) * k + px * .6; gy = Math.max(gy, Hh / 2) + py * .6;
+    const opac = 1 - k * .6, Rr = R * (1 + k * .25);
+    ang += .0022 + Math.abs(vel) * .00008;
+    // halo
+    const halo = g.createRadialGradient(gx, gy, Rr * .2, gx, gy, Rr * 1.5);
+    halo.addColorStop(0, `rgba(0,120,255,${.18 * opac})`); halo.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(gx, gy, Rr * 1.5, 0, 7); g.fill();
+    // puntos del planeta
+    for (const p of puntos) {
+      const q = girar(p), prof = (q.z + 1) / 2, esc = 1 / (1.6 - q.z * .4);
+      const x = gx + q.x * Rr * esc * 1.25, y = gy + q.y * Rr * esc * 1.25;
+      if (p.nodo) { g.fillStyle = `rgba(34,255,136,${(.25 + prof * .75) * opac})`; g.beginPath(); g.arc(x, y, 1.2 + prof * 2, 0, 7); g.fill(); }
+      else { g.fillStyle = `rgba(0,229,255,${(.12 + prof * .7) * opac})`; g.fillRect(x, y, 1.3 + prof * 1.2, 1.3 + prof * 1.2); }
+    }
+    // anillos en órbita
+    g.save(); g.translate(gx, gy); g.rotate(-.35);
+    for (const [rx, ry, al] of [[1.75, .42, .35], [2.05, .5, .18]]) {
+      g.strokeStyle = `rgba(0,229,255,${al * opac})`; g.lineWidth = 1; g.setLineDash([4, 8]);
+      g.beginPath(); g.ellipse(0, 0, Rr * rx, Rr * ry, 0, 0, 7); g.stroke();
+    }
+    g.setLineDash([]);
+    const sat = performance.now() / 2200;
+    g.fillStyle = `rgba(34,255,136,${opac})`; g.shadowColor = '#22ff88'; g.shadowBlur = 14;
+    g.beginPath(); g.arc(Math.cos(sat) * Rr * 1.75, Math.sin(sat) * Rr * .42, 3.5, 0, 7); g.fill();
+    g.beginPath(); g.arc(Math.cos(-sat * .7 + 2) * Rr * 2.05, Math.sin(-sat * .7 + 2) * Rr * .5, 2.5, 0, 7); g.fill();
+    g.shadowBlur = 0; g.restore();
+    // conexiones de datos
+    arcos.forEach((a, i) => {
+      a.t += a.v; if (a.t > 1.6) { arcos[i] = nuevoArco(); return; }
+      const ini = Math.max(0, a.t - .45), fin = Math.min(a.t, 1);
+      g.beginPath();
+      for (let s = ini; s <= fin; s += .03) {
+        const q = girar(slerp(a.a, a.b, s)), esc = 1 / (1.6 - q.z * .4), x = gx + q.x * Rr * esc * 1.25, y = gy + q.y * Rr * esc * 1.25;
+        s === ini ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.strokeStyle = `rgba(${a.col},${.7 * opac})`; g.lineWidth = 1.4; g.stroke();
+      if (a.t <= 1) {
+        const q = girar(slerp(a.a, a.b, a.t)), esc = 1 / (1.6 - q.z * .4);
+        g.fillStyle = `rgba(255,255,255,${opac})`; g.beginPath(); g.arc(gx + q.x * Rr * esc * 1.25, gy + q.y * Rr * esc * 1.25, 2.2, 0, 7); g.fill();
+      }
+    });
+    if (!quieto) requestAnimationFrame(cuadro);
+  };
+  medir(); addEventListener('resize', medir); cuadro();
+})();
+
+addEventListener('load', medirEvo); medirEvo(); alDesplazar();
+})();
+</script>
+</body>
+</html>
