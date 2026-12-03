@@ -743,7 +743,7 @@ else (async () => {
       apagar() {
         if (!ctx) return; const t = ctx.currentTime;
         sal.gain.cancelScheduledValues(t); sal.gain.setValueAtTime(sal.gain.value, t); sal.gain.linearRampToValueAtTime(0, t + 1.2);
-        setTimeout(() => ctx.close(), 1400); ctx = null;
+        const viejo = ctx; ctx = null; setTimeout(() => viejo.close(), 1400);
       }
     };
     // sin sonido: todas las funciones quedan mudas
