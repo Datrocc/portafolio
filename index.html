@@ -446,10 +446,6 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
   <div class="destello" id="destello"></div>
   <div class="tiempo" id="tiempo"></div>
   <div class="puerta" id="puerta">
-    <img class="puerta-foto" src="img/foto.jpg" alt="" width="378" height="440">
-    <small>PORTAFOLIO · HOJA DE VIDA</small>
-    <h1>Jhon Javier <b>Cerda Castro</b></h1>
-    <p class="puerta-perfiles"><span>🔧 Técnico</span><span>💻 Tecnólogo</span><span>🚀 Ingeniero de Software 9.º</span></p>
     <button class="btn-entrar" id="con-sonido">▶ VER MI PORTAFOLIO</button>
   </div>
   <button id="saltar">IR AL PORTAFOLIO ›</button>
@@ -651,7 +647,7 @@ const intro = $('#intro');
 const terminarIntro = () => { document.body.classList.remove('intro-activa'); sessionStorage.setItem('intro', '1'); };
 if (quieto || sessionStorage.getItem('intro') || /sinintro/.test(location.search)) { intro.remove(); terminarIntro(); }
 else (async () => {
-  const DURACION = 36500;
+  const DURACION = 33000;
   let saltado = false, abierto = false;
   const pendientes = new Set();
   // espera que se cancela al saltar la intro
@@ -793,13 +789,13 @@ else (async () => {
     /* 0. Arranque */
     const boot = $('#boot');
     const lineas = [['> AÑO 2030', ''], ['> el mundo es digital ...', ' <span class="ok">OK</span>'], ['> la inteligencia artificial despierta ...', '']];
-    await espera(400);
+    await espera(250);
     for (const [texto, fin] of lineas) {
       boot.classList.remove('fuera');
-      for (let k = 1; k <= texto.length; k++) { boot.innerHTML = texto.slice(0, k) + '<i class="ct"></i>'; if (k % 2) son.tecla(); await espera(30); }
-      await espera(350);
+      for (let k = 1; k <= texto.length; k++) { boot.innerHTML = texto.slice(0, k) + '<i class="ct"></i>'; if (k % 2) son.tecla(); await espera(18); }
+      await espera(200);
       boot.innerHTML = texto + fin; if (fin) son.ok();
-      await espera(1100); boot.classList.add('fuera'); await espera(350);
+      await espera(750); boot.classList.add('fuera'); await espera(250);
     }
 
     /* 1. El mundo digital */
