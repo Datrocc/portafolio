@@ -73,7 +73,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opa
 .btn-entrar{font-family:var(--f-m);font-weight:700;font-size:1rem;letter-spacing:.12em;color:#04121a;padding:1.05rem 1.9rem;border-radius:999px;background:linear-gradient(90deg,#22ff88,#00e5ff);box-shadow:0 0 0 0 rgba(0,229,255,.7),0 0 40px rgba(0,229,255,.45);animation:latido 1.8s infinite}
 @keyframes latido{70%{box-shadow:0 0 0 22px rgba(0,229,255,0),0 0 40px rgba(0,229,255,.45)}100%{box-shadow:0 0 0 0 rgba(0,229,255,0),0 0 40px rgba(0,229,255,.45)}}
 .btn-mudo{font-family:var(--f-m);font-size:.78rem;letter-spacing:.12em;color:#8a94a6;text-decoration:underline;text-underline-offset:4px}
-.puerta-nota{font-size:.75rem;color:#6b7588;max-width:30ch}
+.puerta{gap:1rem}
+.puerta-foto{width:96px;height:96px;object-fit:cover;object-position:50% 20%;border-radius:50%;border:3px solid #00e5ff;box-shadow:0 0 30px rgba(0,229,255,.55)}
+.puerta-perfiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;max-width:560px}
+.puerta-perfiles span{font-family:var(--f-m);font-size:.78rem;color:#dfe7f2;padding:.4rem .8rem;border:1px solid rgba(0,229,255,.35);border-radius:999px;background:rgba(0,229,255,.06)}
+.puerta-otras{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;color:#4b5466}
+.puerta-otras #directo{color:#00e5ff}
 .cap{position:absolute;left:0;right:0;bottom:15vh;text-align:center;padding:0 6vw;transition:opacity .4s}
 .cap small{display:inline-block;font-family:var(--f-m);font-size:.72rem;letter-spacing:.35em;color:#00e5ff;border:1px solid currentColor;padding:.35rem .9rem;border-radius:4px;margin-bottom:1.1rem;min-height:1.9em}
 .cap small:empty{visibility:hidden}
@@ -440,13 +445,14 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
   <div class="destello" id="destello"></div>
   <div class="tiempo" id="tiempo"></div>
   <div class="puerta" id="puerta">
-    <small>SIMULACIÓN · AÑO 2030</small>
-    <h1>La era de las <b>máquinas</b></h1>
-    <button class="btn-entrar" id="con-sonido">▶ ENTRAR 🔊 CON SONIDO</button>
-    <button class="btn-mudo" id="sin-sonido">entrar sin sonido</button>
-    <p class="puerta-nota">Sube el volumen. Dura menos de un minuto.</p>
+    <img class="puerta-foto" src="img/foto.jpg" alt="" width="378" height="440">
+    <small>PORTAFOLIO · HOJA DE VIDA</small>
+    <h1>Jhon Javier <b>Cerda Castro</b></h1>
+    <p class="puerta-perfiles"><span>🔧 Técnico</span><span>💻 Tecnólogo</span><span>🚀 Ingeniero de Software 9.º</span></p>
+    <button class="btn-entrar" id="con-sonido">▶ VER MI PORTAFOLIO 🔊</button>
+    <div class="puerta-otras"><button class="btn-mudo" id="sin-sonido">verlo sin sonido</button><span>·</span><button class="btn-mudo" id="directo">ir directo a la hoja de vida</button></div>
   </div>
-  <button id="saltar">SALTAR INTRO ›</button>
+  <button id="saltar">IR AL PORTAFOLIO ›</button>
 </div>
 <canvas id="universo" aria-hidden="true"></canvas><div class="velo"></div>
 <div class="rejilla" id="rejilla"></div>
@@ -645,7 +651,7 @@ const intro = $('#intro');
 const terminarIntro = () => { document.body.classList.remove('intro-activa'); sessionStorage.setItem('intro', '1'); };
 if (quieto || sessionStorage.getItem('intro') || /sinintro/.test(location.search)) { intro.remove(); terminarIntro(); }
 else (async () => {
-  const DURACION = 44000;
+  const DURACION = 36500;
   let saltado = false, abierto = false;
   const pendientes = new Set();
   // espera que se cancela al saltar la intro
@@ -779,6 +785,7 @@ else (async () => {
     const entrar = (conSonido, e) => { e.stopPropagation(); if (conSonido) son.activar(); puerta.classList.add('fuera'); setTimeout(() => puerta.remove(), 700); r(); };
     $('#con-sonido').addEventListener('click', e => entrar(true, e));
     $('#sin-sonido').addEventListener('click', e => entrar(false, e));
+    $('#directo').addEventListener('click', e => { e.stopPropagation(); saltar(); });
     puerta.addEventListener('click', e => e.stopPropagation());
   });
   if (saltado) return;
@@ -787,15 +794,14 @@ else (async () => {
   try {
     /* 0. Arranque */
     const boot = $('#boot');
-    const lineas = [['> iniciando simulación del año 2030...', ''], ['> cargando el mundo digital ..........', ' <span class="ok">OK</span>'],
-                    ['> conectando millones de dispositivos .', ' <span class="ok">OK</span>'], ['> despertando a la inteligencia artificial ...', '']];
-    await espera(700);
+    const lineas = [['> AÑO 2030', ''], ['> el mundo es digital ...', ' <span class="ok">OK</span>'], ['> la inteligencia artificial despierta ...', '']];
+    await espera(400);
     for (const [texto, fin] of lineas) {
       boot.classList.remove('fuera');
-      for (let k = 1; k <= texto.length; k++) { boot.innerHTML = texto.slice(0, k) + '<i class="ct"></i>'; if (k % 2) son.tecla(); await espera(35); }
+      for (let k = 1; k <= texto.length; k++) { boot.innerHTML = texto.slice(0, k) + '<i class="ct"></i>'; if (k % 2) son.tecla(); await espera(30); }
       await espera(350);
       boot.innerHTML = texto + fin; if (fin) son.ok();
-      await espera(1500); boot.classList.add('fuera'); await espera(450);
+      await espera(1100); boot.classList.add('fuera'); await espera(350);
     }
 
     /* 1. El mundo digital */
