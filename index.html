@@ -61,6 +61,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opa
 #intro.abrir .franja.sup{transform:translateY(-100%)}#intro.abrir .franja.inf{transform:translateY(100%)}
 .boot{position:absolute;left:6vw;top:16vh;font-family:var(--f-m);font-size:clamp(.72rem,1.5vw,.9rem);color:#22ff88;white-space:pre;line-height:1.8;text-shadow:0 0 10px rgba(34,255,136,.6);transition:opacity .4s,filter .4s}
 .boot .ok{color:#00e5ff}.boot.fuera{opacity:0;filter:blur(8px)}
+.boot .ct{display:inline-block;width:.55em;height:1em;background:#22ff88;vertical-align:-.15em;animation:parpadeo .7s steps(1) infinite}
+@keyframes parpadeo{50%{opacity:0}}
+@media (max-width:760px){.boot{white-space:pre-wrap;right:6vw;font-size:.82rem;top:14vh}}
 .cap{position:absolute;left:0;right:0;bottom:15vh;text-align:center;padding:0 6vw;transition:opacity .4s}
 .cap small{display:inline-block;font-family:var(--f-m);font-size:.72rem;letter-spacing:.35em;color:#00e5ff;border:1px solid currentColor;padding:.35rem .9rem;border-radius:4px;margin-bottom:1.1rem;min-height:1.9em}
 .cap small:empty{visibility:hidden}
@@ -625,7 +628,7 @@ const intro = $('#intro');
 const terminarIntro = () => { document.body.classList.remove('intro-activa'); sessionStorage.setItem('intro', '1'); };
 if (quieto || sessionStorage.getItem('intro') || /sinintro/.test(location.search)) { intro.remove(); terminarIntro(); }
 else (async () => {
-  const DURACION = 29500;
+  const DURACION = 37000;
   let saltado = false, abierto = false;
   const pendientes = new Set();
   // espera que se cancela al saltar la intro
@@ -708,11 +711,15 @@ else (async () => {
   try {
     /* 0. Arranque */
     const boot = $('#boot');
-    for (const l of ['> iniciando simulación del año 2030...', '> cargando el mundo digital .......... <span class="ok">OK</span>',
-                     '> conectando millones de dispositivos . <span class="ok">OK</span>', '> despertando a la inteligencia artificial ...']) {
-      boot.innerHTML += l + '\n'; await espera(560);
+    const lineas = [['> iniciando simulación del año 2030...', ''], ['> cargando el mundo digital ..........', ' <span class="ok">OK</span>'],
+                    ['> conectando millones de dispositivos .', ' <span class="ok">OK</span>'], ['> despertando a la inteligencia artificial ...', '']];
+    for (const [texto, fin] of lineas) {
+      const previo = boot.innerHTML;
+      for (let k = 1; k <= texto.length; k++) { boot.innerHTML = previo + texto.slice(0, k) + '<i class="ct"></i>'; await espera(30); }
+      await espera(350);
+      boot.innerHTML = previo + texto + fin + '\n'; await espera(750);
     }
-    await espera(700); boot.classList.add('fuera');
+    await espera(2000); boot.classList.add('fuera');
 
     /* 1. El mundo digital */
     etq.textContent = 'CAPÍTULO 01 · EL MUNDO DIGITAL';
