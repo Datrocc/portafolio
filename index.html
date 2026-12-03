@@ -449,8 +449,7 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
     <small>PORTAFOLIO · HOJA DE VIDA</small>
     <h1>Jhon Javier <b>Cerda Castro</b></h1>
     <p class="puerta-perfiles"><span>🔧 Técnico</span><span>💻 Tecnólogo</span><span>🚀 Ingeniero de Software 9.º</span></p>
-    <button class="btn-entrar" id="con-sonido">▶ VER MI PORTAFOLIO 🔊</button>
-    <div class="puerta-otras"><button class="btn-mudo" id="sin-sonido">verlo sin sonido</button><span>·</span><button class="btn-mudo" id="directo">ir directo a la hoja de vida</button></div>
+    <button class="btn-entrar" id="con-sonido">▶ VER MI PORTAFOLIO</button>
   </div>
   <button id="saltar">IR AL PORTAFOLIO ›</button>
 </div>
@@ -784,8 +783,6 @@ else (async () => {
   await new Promise(r => {
     const entrar = (conSonido, e) => { e.stopPropagation(); if (conSonido) son.activar(); puerta.classList.add('fuera'); setTimeout(() => puerta.remove(), 700); r(); };
     $('#con-sonido').addEventListener('click', e => entrar(true, e));
-    $('#sin-sonido').addEventListener('click', e => entrar(false, e));
-    $('#directo').addEventListener('click', e => { e.stopPropagation(); saltar(); });
     puerta.addEventListener('click', e => e.stopPropagation());
   });
   if (saltado) return;
