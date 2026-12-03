@@ -67,6 +67,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opa
 @media (max-width:760px){.boot{font-size:1.02rem;top:40%}}
 .puerta{position:absolute;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:1.3rem;padding:1.5rem;text-align:center;background:radial-gradient(circle at 50% 45%,rgba(0,0,0,.35),rgba(0,0,0,.85) 70%);transition:opacity .6s}
 .puerta.fuera{opacity:0;pointer-events:none}
+.puerta:not(.fuera)~#saltar{opacity:0;pointer-events:none}
 .puerta small{font-family:var(--f-m);font-size:.78rem;letter-spacing:.35em;color:#22ff88;text-shadow:0 0 12px rgba(34,255,136,.7)}
 .puerta h1{font-family:var(--f-t);font-size:clamp(2rem,7vw,4.2rem);line-height:1;color:#fff;letter-spacing:-.02em}
 .puerta h1 b{background:linear-gradient(90deg,#22ff88,#00e5ff,#2f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
