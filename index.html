@@ -184,6 +184,17 @@ header.oculta{transform:translateY(-110%)}
 @keyframes gota{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 @media (max-width:900px){.hero-r{grid-template-columns:1fr}.hero-r>div:last-child{order:-1}.retrato{width:min(230px,60vw)}.indicador{display:none}.sticker.s1{left:-18%}.sticker.s2{right:-22%}}
 
+
+/* Nubecita de pensamiento sobre la foto */
+.nube{position:absolute;z-index:5;top:-17%;right:-20%;width:min(250px,62vw);min-height:80px;padding:.95rem 1.15rem;border-radius:28px;background:#fff;color:#04121a;font-family:var(--f-t);font-weight:700;font-size:.98rem;line-height:1.28;display:flex;align-items:center;box-shadow:0 0 0 3px rgba(0,229,255,.6),0 0 30px rgba(0,229,255,.45),0 20px 40px -14px rgba(0,0,0,.7);transform:translateZ(80px);opacity:0;scale:.3;transform-origin:15% 100%;transition:opacity .45s,scale .7s cubic-bezier(.3,1.7,.5,1)}
+.nube.ver{opacity:1;scale:1;animation:flotar 5s ease-in-out infinite}
+.nube .ct{background:#04121a;height:1em}
+.nube-p{position:absolute;z-index:5;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,229,255,.6),0 0 14px rgba(0,229,255,.45);transform:translateZ(70px);opacity:0;scale:.2;transition:opacity .35s,scale .5s cubic-bezier(.3,1.7,.5,1)}
+.nube-p.p1{width:20px;height:20px;top:3%;right:14%;transition-delay:.15s}
+.nube-p.p2{width:11px;height:11px;top:10%;right:24%}
+.nube-p.ver{opacity:1;scale:1}
+@media (max-width:900px){.nube{top:-21%;right:-16%;width:min(185px,50vw);min-height:62px;padding:.7rem .9rem;border-radius:22px;font-size:.78rem}.nube-p.p1{width:14px;height:14px;top:1%;right:12%}.nube-p.p2{width:8px;height:8px;top:7%;right:21%}.hero{padding-top:150px}}
+@media print{.nube,.nube-p{display:none!important}}
 /* Cinta */
 .cinta{padding:1.4rem 0;background:var(--texto);color:var(--fondo);transform:rotate(-2deg) scale(1.04);margin:2rem 0;overflow:hidden}
 .cinta .pista-c{display:flex;gap:2.5rem;width:max-content;animation:correr 28s linear infinite;font-family:var(--f-t);font-weight:700;font-size:clamp(1.6rem,4vw,2.8rem);text-transform:uppercase;letter-spacing:-.02em;white-space:nowrap}
@@ -457,6 +468,8 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
     <div>
       <div class="retrato" id="retrato">
         <div class="mancha"><img src="img/foto.jpg" alt="Jhon Javier Cerda Castro" width="378" height="440"></div>
+        <span class="nube-p p2"></span><span class="nube-p p1"></span>
+        <div class="nube" id="nube" aria-live="polite"><span id="nube-txt"></span><i class="ct"></i></div>
         <span class="sticker s1">🔧 TÉCNICO</span>
         <span class="sticker s2">💻 TECNÓLOGO</span>
         <span class="sticker s3">🚀 INGENIERO 9.º</span>
@@ -795,6 +808,27 @@ const descifrar = destino => new Promise(fin => {
   cuadro();
 });
 if (!quieto) (async () => { let i = 0; for (;;) { await new Promise(r => setTimeout(r, 2200)); i = (i + 1) % palabras.length; await descifrar(palabras[i]); } })();
+
+/* ---------- Nubecita de pensamiento ---------- */
+(() => {
+  const frases = ['Si se puede imaginar, lo puedo programar. 💡', 'Hoy reparo el hardware; mañana diseño el sistema completo. 🚀',
+                  'Las máquinas aprenden… yo les enseño qué hacer. 🤖', 'Del cable de red a la nube: domino todo el camino. ☁️',
+                  'Cada error es un reto esperando mi solución. 🧠'];
+  const nube = $('#nube'), txt = $('#nube-txt'), dormir = ms => new Promise(r => setTimeout(r, ms));
+  const mostrar = () => { $$('.nube-p').forEach(p => p.classList.add('ver')); nube.classList.add('ver'); };
+  if (quieto) { txt.textContent = frases[0]; mostrar(); return; }
+  const empezar = async () => {
+    await dormir(900); mostrar(); await dormir(500);
+    for (let i = 0; ; i = (i + 1) % frases.length) {
+      const letras = [...frases[i]];
+      for (let k = 1; k <= letras.length; k++) { txt.textContent = letras.slice(0, k).join(''); await dormir(38); }
+      await dormir(3400);
+      for (let k = letras.length; k >= 0; k--) { txt.textContent = letras.slice(0, k).join(''); await dormir(14); }
+      await dormir(300);
+    }
+  };
+  const esperarIntro = setInterval(() => { if (!document.body.classList.contains('intro-activa')) { clearInterval(esperarIntro); empezar(); } }, 250);
+})();
 
 /* ---------- Cinta ---------- */
 const frase = ['Técnico', 'Tecnólogo', 'Ingeniero', 'Java', 'Spring Boot', 'Redes', 'Soporte TI', 'React'].map(p => `<span>${p}</span>`).join('');
