@@ -307,19 +307,24 @@ section{position:relative}
 .volteo-r{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
 .volteo{perspective:1400px;height:380px;cursor:pointer}
 .volteo .giro{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.3,.4,1)}
-.volteo:hover .giro,.volteo.vuelta .giro{transform:rotateY(180deg)}
+.volteo.vuelta .giro{transform:rotateY(180deg)}
+@media (hover:hover) and (pointer:fine){.volteo:hover .giro{transform:rotateY(180deg)}.reverso .pista-v{display:none}}
 .cara{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:2rem;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--borde)}
-.frente{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,var(--fondo-2)),var(--fondo-2) 60%)}
+.frente{transform:rotateY(0deg) translateZ(1px);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,var(--fondo-2)),var(--fondo-2) 60%)}
 .frente .anio{font-family:var(--f-t);font-weight:700;font-size:7rem;line-height:.8;color:transparent;-webkit-text-stroke:1.5px var(--c);opacity:.7;margin-top:auto}
 .frente h3{font-family:var(--f-t);font-size:2rem;line-height:1;letter-spacing:-.02em}
 .frente .emp{color:var(--suave);margin-top:.4rem}
 .frente .pista-v{font-family:var(--f-m);font-size:.75rem;color:var(--suave);position:absolute;right:1.6rem;bottom:1.6rem;display:flex;align-items:center;gap:.4rem}
-.reverso{transform:rotateY(180deg);background:var(--fondo-2);justify-content:center}
+.reverso{transform:rotateY(180deg) translateZ(1px);background:var(--fondo-2);justify-content:center}
+.reverso .pista-v{font-family:var(--f-m);font-size:.75rem;color:var(--suave);position:absolute;right:1.6rem;bottom:1.2rem}
+.volteo .giro{-webkit-transform-style:preserve-3d}
 .reverso h4{font-family:var(--f-m);font-size:.8rem;color:var(--c);margin-bottom:1rem}
-.logros{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
-.logros div{display:flex;align-items:center;gap:.6rem;padding:.8rem;border-radius:14px;background:var(--tarjeta);border:1px solid var(--borde);font-size:.88rem;font-weight:500}
+.logros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.logros div{display:flex;align-items:center;gap:.6rem;padding:.8rem;min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;border-radius:14px;background:var(--tarjeta);border:1px solid var(--borde);font-size:.88rem;font-weight:500}
 .logros span{font-size:1.3rem}
-@media (max-width:900px){.volteo-r{grid-template-columns:1fr}.volteo{height:340px}}
+@media (max-width:900px){.volteo-r{grid-template-columns:1fr}.volteo{height:390px;-webkit-tap-highlight-color:transparent}.volteo .giro{transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.7s}.cara{padding:1.5rem}.reverso{justify-content:flex-start;padding:1.3rem 1.1rem 2.4rem}.reverso h4{margin-bottom:.7rem}.logros{gap:.5rem}.logros div{flex-direction:column;justify-content:center;text-align:center;gap:.3rem;padding:.55rem .4rem;font-size:.8rem;line-height:1.25}.logros span{font-size:1.15rem}.reverso .pista-v{bottom:.9rem}}
+/* Las flechas de Experiencia van abajo, junto a los puntos, para no tapar la tarjeta */
+@media (max-width:900px){.carr:has(.volteo-r) .carr-flecha{top:auto;bottom:-.55rem;width:38px;height:38px;font-size:1.25rem}}
 
 /* Proyecto: bento */
 .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:170px;gap:1rem}
@@ -540,7 +545,7 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
             <div><span>💻</span>Desarrollo web</div><div><span>🧩</span>Apps a la medida</div>
             <div><span>🛠️</span>Mantenimiento de PC</div><div><span>💿</span>Formateo y programas</div>
             <div><span>📶</span>Redes y wifi</div><div><span>🔩</span>Ensamble y mejoras</div>
-          </div></div>
+          </div><span class="pista-v">volver ↺</span></div>
         </div>
       </div>
       <div class="volteo rev" tabindex="0" style="--c:#00e5ff">
@@ -550,7 +555,7 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
             <div><span>🎧</span>Mesa de ayuda</div><div><span>🗂️</span>Directorio Activo</div>
             <div><span>💾</span>Backups y Oracle</div><div><span>⭐</span>Lideré inventario TI</div>
             <div><span>🧰</span>Alistar equipos</div><div><span>🌐</span>Monitoreo de red</div>
-          </div></div>
+          </div><span class="pista-v">volver ↺</span></div>
         </div>
       </div>
       <div class="volteo rev" tabindex="0" style="--c:#2f7bff">
@@ -559,7 +564,7 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
           <div class="cara reverso"><h4>// LO QUE HICE</h4><div class="logros">
             <div><span>🖥️</span>Infraestructura TI</div><div><span>🩺</span>Fallas de hardware</div>
             <div><span>⚙️</span>Fallas de software</div><div><span>📈</span>Optimizar recursos</div>
-          </div></div>
+          </div><span class="pista-v">volver ↺</span></div>
         </div>
       </div>
     </div>
