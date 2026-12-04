@@ -137,8 +137,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opa
 @keyframes destello{0%{opacity:.85}100%{opacity:0}}
 #saltar{position:absolute;top:calc(9vh + 1rem);right:1.6rem;z-index:7;font-family:var(--f-m);font-size:.76rem;letter-spacing:.15em;color:#aab3c2;padding:.55rem 1rem;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(0,0,0,.5);transition:.25s}
 #saltar:hover{color:#000;background:#00e5ff;border-color:#00e5ff}
-#intro.abrir #saltar,#intro.abrir .tiempo{opacity:0}
-.tiempo{position:absolute;left:0;bottom:9vh;height:2px;width:0;background:linear-gradient(90deg,#22ff88,#00e5ff);z-index:7;box-shadow:0 0 10px #00e5ff}
+#intro.abrir #saltar{opacity:0}
 .intro-activa .nombre .l{animation-play-state:paused}
 .intro-activa{overflow:hidden}
 
@@ -451,7 +450,6 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
   <div class="franja sup"></div><div class="franja inf"></div>
   <div class="laser"></div>
   <div class="destello" id="destello"></div>
-  <div class="tiempo" id="tiempo"></div>
   <div class="puerta" id="puerta">
     <button class="btn-entrar" id="con-sonido">▶ VER MI PORTAFOLIO</button>
     <p class="puerta-nota">🎧 Súbele el volumen · mejor con audífonos</p>
@@ -664,7 +662,6 @@ const intro = $('#intro');
 const terminarIntro = () => { document.body.classList.remove('intro-activa'); sessionStorage.setItem('intro', '1'); };
 if (quieto || sessionStorage.getItem('intro') || /sinintro/.test(location.search)) { intro.remove(); terminarIntro(); }
 else (async () => {
-  const DURACION = 33000;
   let saltado = false, abierto = false;
   const pendientes = new Set();
   // espera que se cancela al saltar la intro
@@ -723,7 +720,7 @@ else (async () => {
 
   /* sonido de película: sintetizado con Web Audio, sin archivos */
   const son = (() => {
-    let ctx = null, sal = null, eco = null, fondo = null, pulso = null;
+    let ctx = null, sal = null, eco = null, fondo = null, pulso = null, silencio = null;
     const nada = () => {};
     // cada sonido va directo y una parte a la "sala de cine" (eco largo), que da la sensación de espacio enorme
     const conectar = (nodo, envio = .25) => {
@@ -736,17 +733,20 @@ else (async () => {
       gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(vol, t + ataque); gg.gain.exponentialRampToValueAtTime(.0001, t + dur);
       o.connect(gg); conectar(gg, envio); o.start(t); o.stop(t + dur + .05);
     };
-    const bufferDeRuido = seg => {
-      const n = ctx.sampleRate * seg | 0, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    let ruidoBase = null;
+    const bufferDeRuido = () => {
+      if (ruidoBase) return ruidoBase;
+      const n = ctx.sampleRate * 4 | 0, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-      return b;
+      return (ruidoBase = b);
     };
+    const afinar = (o, c) => { if (o.detune) o.detune.value = c; };
     const ruido = (dur, f1, f2, vol, tipo = 'bandpass', envio = .3, cuando = 0) => {
       const t = ctx.currentTime + cuando, s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), gg = ctx.createGain();
-      s.buffer = bufferDeRuido(dur); fl.type = tipo; fl.Q.value = 1.2;
+      s.buffer = bufferDeRuido(); fl.type = tipo; fl.Q.value = 1.2;
       fl.frequency.setValueAtTime(f1, t); fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
       gg.gain.setValueAtTime(.0001, t); gg.gain.exponentialRampToValueAtTime(vol, t + dur * .75); gg.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      s.connect(fl).connect(gg); conectar(gg, envio); s.start(t);
+      s.connect(fl).connect(gg); conectar(gg, envio); s.start(t, Math.random() * Math.max(0, 4 - dur), dur);
     };
     // eco de una sala grande: ruido que se apaga poco a poco, distinto en cada oído
     const sala = seg => {
@@ -762,31 +762,47 @@ else (async () => {
       gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(vol, t + .06); gg.gain.setValueAtTime(vol, t + .5); gg.gain.exponentialRampToValueAtTime(.0001, t + dur);
       fl.connect(gg); conectar(gg, .45);
       [[f, -9, 'sawtooth'], [f, 9, 'sawtooth'], [f * 2, -4, 'sawtooth'], [f * 2, 5, 'sawtooth'], [f / 2, 0, 'sine']].forEach(([fr, c, ti]) => {
-        const o = ctx.createOscillator(); o.type = ti; o.frequency.value = fr; o.detune.value = c; o.connect(fl); o.start(t); o.stop(t + dur + .1);
+        const o = ctx.createOscillator(); o.type = ti; o.frequency.value = fr; afinar(o, c); o.connect(fl); o.start(t); o.stop(t + dur + .1);
       });
     };
     const api = {
       iniciar() {
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const Contexto = window.AudioContext || window.webkitAudioContext;
+        if (!Contexto) return false;
+        // iPhone y iPad (iOS 17+): que suene aunque el interruptor de silencio esté activo
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+        try { ctx = new Contexto({ latencyHint: 'interactive' }); } catch { try { ctx = new Contexto(); } catch { ctx = null; return false; } }
+        // desbloqueo dentro del toque: Safari solo deja sonar lo que empieza con un gesto
+        try { const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch {}
+        if (ctx.state !== 'running' && ctx.resume) ctx.resume().catch(() => {});
+        // iOS anterior al 17: un audio HTML silencioso pone el teléfono en modo reproducción
+        try { silencio = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); silencio.loop = true; silencio.play().catch(() => {}); } catch {}
+        const modesto = matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency || 4) <= 4;
         const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ctx.destination);
         sal = ctx.createGain(); sal.gain.value = .85; sal.connect(comp);
-        const conv = ctx.createConvolver(), ecoSal = ctx.createGain(); conv.buffer = sala(3.4); ecoSal.gain.value = .6;
+        const conv = ctx.createConvolver(), ecoSal = ctx.createGain(); conv.buffer = sala(modesto ? 2.2 : 3.4); ecoSal.gain.value = .6;
         eco = conv; conv.connect(ecoSal).connect(comp);
         // fondo: un zumbido grave que "respira" y un viento metálico, como dentro de una nave
         const t = ctx.currentTime, fl = ctx.createBiquadFilter(), gg = ctx.createGain();
         fl.type = 'lowpass'; fl.frequency.value = 150; fl.Q.value = 4;
         gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(.09, t + 3);
         const oscs = [[55, -7, 'sawtooth'], [55, 7, 'sawtooth'], [27.5, 0, 'sine']].map(([f, c, ti]) => {
-          const o = ctx.createOscillator(); o.type = ti; o.frequency.value = f; o.detune.value = c; o.connect(fl); o.start(); return o;
+          const o = ctx.createOscillator(); o.type = ti; o.frequency.value = f; afinar(o, c); o.connect(fl); o.start(); return o;
         });
         const lfo = ctx.createOscillator(), prof = ctx.createGain(); lfo.frequency.value = .09; prof.gain.value = 60; lfo.connect(prof).connect(fl.frequency); lfo.start();
         fl.connect(gg); conectar(gg, .35);
         const viento = ctx.createBufferSource(), vf = ctx.createBiquadFilter(), vg = ctx.createGain(), vl = ctx.createOscillator(), vp = ctx.createGain();
-        viento.buffer = bufferDeRuido(3); viento.loop = true; vf.type = 'bandpass'; vf.frequency.value = 520; vf.Q.value = 3;
+        viento.buffer = bufferDeRuido(); viento.loop = true; vf.type = 'bandpass'; vf.frequency.value = 520; vf.Q.value = 3;
         vl.frequency.value = .05; vp.gain.value = 260; vl.connect(vp).connect(vf.frequency); vl.start();
         vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(.025, t + 4);
         viento.connect(vf).connect(vg); conectar(vg, .5); viento.start();
         fondo = { oscs, fl };
+        // si el sistema pausa el audio (llamada, otra app, pestaña oculta), se retoma al volver o al siguiente toque
+        const retomar = () => { if (ctx && ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); };
+        document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else retomar(); });
+        addEventListener('pointerdown', retomar, { passive: true });
+        ctx.onstatechange = () => { if (ctx && ctx.state !== 'running' && !document.hidden) retomar(); };
+        return true;
       },
       // datos en pantalla: pitidos cortos y suaves de computador
       tecla: () => tono('sine', 1800 + Math.random() * 1600, 0, .02, .018, 0, .12),
@@ -818,13 +834,18 @@ else (async () => {
         clearInterval(pulso); pulso = null;
         if (!ctx) return; const t = ctx.currentTime;
         sal.gain.cancelScheduledValues(t); sal.gain.setValueAtTime(sal.gain.value, t); sal.gain.linearRampToValueAtTime(0, t + 1.2);
-        const viejo = ctx; ctx = null; fondo = null; setTimeout(() => viejo.close(), 1500);
+        const viejo = ctx; ctx = null; fondo = null;
+        if (silencio) { try { silencio.pause(); } catch {} silencio = null; }
+        setTimeout(() => { try { viejo.close().catch(() => {}); } catch {} }, 1500);
       }
     };
     // sin sonido: todas las funciones quedan mudas
     const mudo = Object.fromEntries(Object.keys(api).map(k => [k, nada]));
     let activo = mudo;
-    return new Proxy({}, { get: (_, k) => k === 'activar' ? () => { api.iniciar(); activo = api; } : (...a) => { if (activo === mudo || ctx) activo[k](...a); } });
+    const seguro = f => (...a) => { try { return f(...a); } catch { /* el audio nunca detiene la película */ } };
+    return new Proxy({}, { get: (_, k) => k === 'activar'
+      ? seguro(() => { try { if (api.iniciar()) activo = api; } catch { try { ctx && ctx.close(); } catch {} ctx = null; } })
+      : seguro((...a) => { if (activo !== mudo && ctx && activo[k]) activo[k](...a); }) });
   })();
 
   /* utilidades de la película */
@@ -848,7 +869,7 @@ else (async () => {
   intro.addEventListener('click', () => { if (!$('#puerta')) saltar(); });
   const teclas = e => { if ($('#puerta')) return; if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { removeEventListener('keydown', teclas); saltar(); } };
   addEventListener('keydown', teclas);
-  const tiempo = $('#tiempo'), puerta = $('#puerta');
+  const puerta = $('#puerta');
   // pantalla de inicio: el toque permite el sonido y deja a la persona lista para leer
   await new Promise(r => {
     const entrar = (conSonido, e) => { e.stopPropagation(); if (conSonido) son.activar(); puerta.classList.add('fuera'); setTimeout(() => puerta.remove(), 700); r(); };
@@ -856,7 +877,6 @@ else (async () => {
     puerta.addEventListener('click', e => e.stopPropagation());
   });
   if (saltado) return;
-  requestAnimationFrame(() => requestAnimationFrame(() => { tiempo.style.transition = `width ${DURACION}ms linear`; tiempo.style.width = '100%'; }));
 
   try {
     /* 0. Arranque */
