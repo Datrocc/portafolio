@@ -67,6 +67,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opa
 @media (max-width:760px){.boot{font-size:1.02rem;top:40%}}
 .puerta{position:absolute;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:1.3rem;padding:1.5rem;text-align:center;background:radial-gradient(circle at 50% 45%,rgba(0,0,0,.35),rgba(0,0,0,.85) 70%);transition:opacity .6s}
 .puerta.fuera{opacity:0;pointer-events:none}
+.puerta-nota{font-family:var(--f-m);font-size:.78rem;letter-spacing:.08em;color:#8fa3b8}
 .puerta:not(.fuera)~#saltar{opacity:0;pointer-events:none}
 .puerta small{font-family:var(--f-m);font-size:.78rem;letter-spacing:.35em;color:#22ff88;text-shadow:0 0 12px rgba(34,255,136,.7)}
 .puerta h1{font-family:var(--f-t);font-size:clamp(2rem,7vw,4.2rem);line-height:1;color:#fff;letter-spacing:-.02em}
@@ -453,6 +454,7 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
   <div class="tiempo" id="tiempo"></div>
   <div class="puerta" id="puerta">
     <button class="btn-entrar" id="con-sonido">▶ VER MI PORTAFOLIO</button>
+    <p class="puerta-nota">🎧 Súbele el volumen · mejor con audífonos</p>
   </div>
   <button id="saltar">IR AL PORTAFOLIO ›</button>
 </div>
@@ -719,48 +721,104 @@ else (async () => {
   };
   requestAnimationFrame(pintar);
 
-  /* sonido: sintetizado con Web Audio, sin archivos */
+  /* sonido de película: sintetizado con Web Audio, sin archivos */
   const son = (() => {
-    let ctx = null, sal = null, zumbido = null;
+    let ctx = null, sal = null, eco = null, fondo = null, pulso = null;
     const nada = () => {};
-    const tono = (tipo, f1, f2, dur, vol, cuando = 0) => {
+    // cada sonido va directo y una parte a la "sala de cine" (eco largo), que da la sensación de espacio enorme
+    const conectar = (nodo, envio = .25) => {
+      nodo.connect(sal);
+      if (envio) { const e = ctx.createGain(); e.gain.value = envio; nodo.connect(e).connect(eco); }
+    };
+    const tono = (tipo, f1, f2, dur, vol, cuando = 0, envio = .25, ataque = .008) => {
       const t = ctx.currentTime + cuando, o = ctx.createOscillator(), gg = ctx.createGain();
       o.type = tipo; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-      gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(vol, t + .008); gg.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      o.connect(gg).connect(sal); o.start(t); o.stop(t + dur + .02);
+      gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(vol, t + ataque); gg.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(gg); conectar(gg, envio); o.start(t); o.stop(t + dur + .05);
     };
-    const ruido = (dur, f1, f2, vol) => {
-      const n = ctx.sampleRate * dur, b = ctx.createBuffer(1, n, ctx.sampleRate), datos = b.getChannelData(0);
-      for (let i = 0; i < n; i++) datos[i] = Math.random() * 2 - 1;
-      const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), gg = ctx.createGain(), t = ctx.currentTime;
-      s.buffer = b; fl.type = 'bandpass'; fl.Q.value = 1.2;
+    const bufferDeRuido = seg => {
+      const n = ctx.sampleRate * seg | 0, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      return b;
+    };
+    const ruido = (dur, f1, f2, vol, tipo = 'bandpass', envio = .3, cuando = 0) => {
+      const t = ctx.currentTime + cuando, s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), gg = ctx.createGain();
+      s.buffer = bufferDeRuido(dur); fl.type = tipo; fl.Q.value = 1.2;
       fl.frequency.setValueAtTime(f1, t); fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
       gg.gain.setValueAtTime(.0001, t); gg.gain.exponentialRampToValueAtTime(vol, t + dur * .75); gg.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      s.connect(fl).connect(gg).connect(sal); s.start(t);
+      s.connect(fl).connect(gg); conectar(gg, envio); s.start(t);
+    };
+    // eco de una sala grande: ruido que se apaga poco a poco, distinto en cada oído
+    const sala = seg => {
+      const n = ctx.sampleRate * seg | 0, b = ctx.createBuffer(2, n, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
+      return b;
+    };
+    // "BRAAM": el cuerno grave de los tráilers; sierras desafinadas con un filtro que se abre de golpe
+    const braam = (f = 55, dur = 3.2, vol = .2) => {
+      const t = ctx.currentTime, fl = ctx.createBiquadFilter(), gg = ctx.createGain();
+      fl.type = 'lowpass'; fl.Q.value = 6;
+      fl.frequency.setValueAtTime(90, t); fl.frequency.exponentialRampToValueAtTime(1300, t + .35); fl.frequency.exponentialRampToValueAtTime(180, t + dur);
+      gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(vol, t + .06); gg.gain.setValueAtTime(vol, t + .5); gg.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      fl.connect(gg); conectar(gg, .45);
+      [[f, -9, 'sawtooth'], [f, 9, 'sawtooth'], [f * 2, -4, 'sawtooth'], [f * 2, 5, 'sawtooth'], [f / 2, 0, 'sine']].forEach(([fr, c, ti]) => {
+        const o = ctx.createOscillator(); o.type = ti; o.frequency.value = fr; o.detune.value = c; o.connect(fl); o.start(t); o.stop(t + dur + .1);
+      });
     };
     const api = {
       iniciar() {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
-        sal = ctx.createGain(); sal.gain.value = .9; sal.connect(ctx.destination);
-        // zumbido grave de fondo
-        const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), gg = ctx.createGain();
-        o.type = 'sawtooth'; o.frequency.value = 55; fl.type = 'lowpass'; fl.frequency.value = 180;
-        gg.gain.setValueAtTime(0, ctx.currentTime); gg.gain.linearRampToValueAtTime(.07, ctx.currentTime + 2);
-        o.connect(fl).connect(gg).connect(sal); o.start(); zumbido = { o, gg, fl };
+        const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ctx.destination);
+        sal = ctx.createGain(); sal.gain.value = .85; sal.connect(comp);
+        const conv = ctx.createConvolver(), ecoSal = ctx.createGain(); conv.buffer = sala(3.4); ecoSal.gain.value = .6;
+        eco = conv; conv.connect(ecoSal).connect(comp);
+        // fondo: un zumbido grave que "respira" y un viento metálico, como dentro de una nave
+        const t = ctx.currentTime, fl = ctx.createBiquadFilter(), gg = ctx.createGain();
+        fl.type = 'lowpass'; fl.frequency.value = 150; fl.Q.value = 4;
+        gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(.09, t + 3);
+        const oscs = [[55, -7, 'sawtooth'], [55, 7, 'sawtooth'], [27.5, 0, 'sine']].map(([f, c, ti]) => {
+          const o = ctx.createOscillator(); o.type = ti; o.frequency.value = f; o.detune.value = c; o.connect(fl); o.start(); return o;
+        });
+        const lfo = ctx.createOscillator(), prof = ctx.createGain(); lfo.frequency.value = .09; prof.gain.value = 60; lfo.connect(prof).connect(fl.frequency); lfo.start();
+        fl.connect(gg); conectar(gg, .35);
+        const viento = ctx.createBufferSource(), vf = ctx.createBiquadFilter(), vg = ctx.createGain(), vl = ctx.createOscillator(), vp = ctx.createGain();
+        viento.buffer = bufferDeRuido(3); viento.loop = true; vf.type = 'bandpass'; vf.frequency.value = 520; vf.Q.value = 3;
+        vl.frequency.value = .05; vp.gain.value = 260; vl.connect(vp).connect(vf.frequency); vl.start();
+        vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(.025, t + 4);
+        viento.connect(vf).connect(vg); conectar(vg, .5); viento.start();
+        fondo = { oscs, fl };
       },
-      tecla: () => tono('square', 1300 + Math.random() * 700, 0, .025, .025),
-      ok: () => { tono('sine', 880, 0, .09, .07); tono('sine', 1320, 0, .14, .07, .09); },
-      alarma: () => { for (let i = 0; i < 3; i++) tono('sawtooth', 420, 840, .55, .045, i * .6); },
-      golpe: () => { tono('sine', 140, 38, .9, .5); ruido(.35, 900, 120, .18); },
-      robot: () => tono('square', 260, 110, .07, .025),
-      escaneo: () => { tono('sine', 280, 1600, 1.3, .045); tono('sine', 1600, 280, 1.3, .03, 1.3); },
-      hiper: dur => { ruido(dur, 180, 5000, .35); tono('sawtooth', 60, 480, dur, .05); },
-      acorde: () => [220, 277.2, 329.6, 440].forEach((f, i) => tono('triangle', f, 0, 3.2, .06, i * .05)),
-      tension(f) { if (zumbido) { zumbido.o.frequency.linearRampToValueAtTime(f, ctx.currentTime + 1.5); } },
+      // datos en pantalla: pitidos cortos y suaves de computador
+      tecla: () => tono('sine', 1800 + Math.random() * 1600, 0, .02, .018, 0, .12),
+      ok: () => { tono('sine', 1320, 0, .08, .05, 0, .35); tono('sine', 1980, 0, .2, .045, .07, .4); },
+      alarma: () => { for (let i = 0; i < 3; i++) { tono('sawtooth', 330, 660, .5, .035, i * .65, .5); tono('square', 333, 666, .5, .014, i * .65, .5); } },
+      // impacto: caída grave, estallido y un brillo metálico
+      golpe: () => { tono('sine', 110, 28, 1.6, .6, 0, .35, .003); ruido(.5, 1800, 90, .22, 'lowpass', .5); tono('triangle', 2400, 600, .4, .025, 0, .6); },
+      robot: () => tono('square', 300, 120, .08, .02, 0, .15),
+      escaneo: () => { tono('sine', 220, 1760, 1.4, .04, 0, .5); tono('sine', 1760, 220, 1.4, .03, 1.4, .5); ruido(2.8, 300, 3000, .05, 'bandpass', .5); },
+      hiper: dur => { ruido(dur, 150, 7000, .32, 'bandpass', .4); tono('sawtooth', 55, 880, dur, .05, 0, .4, dur * .9); },
+      // la tensión sube antes de la revelación
+      subida: dur => { tono('sine', 200, 1600, dur, .04, 0, .5, dur * .95); tono('sine', 100, 800, dur, .04, 0, .5, dur * .95); ruido(dur, 400, 6000, .12, 'highpass', .5); },
+      braam,
+      // corazón: dos golpes graves; más rápido cuanto más peligro
+      latido(bpm) {
+        clearInterval(pulso); pulso = null;
+        if (!bpm || !ctx) return;
+        const latir = () => { if (!ctx) { clearInterval(pulso); return; } tono('sine', 62, 38, .22, .5, 0, .08, .004); tono('sine', 58, 36, .2, .34, .17, .08, .004); };
+        latir(); pulso = setInterval(latir, 60000 / bpm);
+      },
+      // final: el cuerno y un acorde mayor enorme que se abre en la sala
+      acorde: () => { braam(55, 4.5, .16); [110, 164.8, 220, 277.2, 329.6, 493.9].forEach((f, i) => tono('triangle', f, 0, 4.8, .05, i * .06, .7, .45)); },
+      tension(f) {
+        if (!fondo) return; const t = ctx.currentTime + 1.5;
+        fondo.oscs[0].frequency.linearRampToValueAtTime(f, t); fondo.oscs[1].frequency.linearRampToValueAtTime(f, t); fondo.oscs[2].frequency.linearRampToValueAtTime(f / 2, t);
+        fondo.fl.frequency.linearRampToValueAtTime(f * 2.8, t);
+      },
       apagar() {
+        clearInterval(pulso); pulso = null;
         if (!ctx) return; const t = ctx.currentTime;
         sal.gain.cancelScheduledValues(t); sal.gain.setValueAtTime(sal.gain.value, t); sal.gain.linearRampToValueAtTime(0, t + 1.2);
-        const viejo = ctx; ctx = null; setTimeout(() => viejo.close(), 1400);
+        const viejo = ctx; ctx = null; fondo = null; setTimeout(() => viejo.close(), 1500);
       }
     };
     // sin sonido: todas las funciones quedan mudas
@@ -803,8 +861,8 @@ else (async () => {
   try {
     /* 0. Arranque */
     const boot = $('#boot');
-    const lineas = [['> AÑO 2030', ''], ['> el mundo es digital ...', ' <span class="ok">OK</span>'], ['> la inteligencia artificial despierta ...', '']];
-    await espera(250);
+    const lineas = [['> AÑO 2027', ''], ['> el mundo es digital ...', ' <span class="ok">OK</span>'], ['> la inteligencia artificial despierta ...', '']];
+    await espera(250); son.braam(41.2, 4.2, .14);
     for (const [texto, fin] of lineas) {
       boot.classList.remove('fuera');
       for (let k = 1; k <= texto.length; k++) { boot.innerHTML = texto.slice(0, k) + '<i class="ct"></i>'; if (k % 2) son.tecla(); await espera(18); }
@@ -819,7 +877,7 @@ else (async () => {
     await espera(2600);
 
     /* 2. La revolución de las máquinas */
-    meta = [255, 45, 85]; lluviaVel = 1; destellar('rojo'); temblar(600); son.golpe(); son.alarma(); son.tension(82);
+    meta = [255, 45, 85]; lluviaVel = 1; destellar('rojo'); temblar(600); son.golpe(); son.braam(46.2, 3.4, .18); son.alarma(); son.tension(82); son.latido(76);
     etq.className = 'alerta'; etq.textContent = '⚠ ALERTA · REVOLUCIÓN DE LA IA'; txt.className = 'rojo';
     const sumarOjos = (async () => {
       const movil = innerWidth < 700;
@@ -829,7 +887,7 @@ else (async () => {
       }
     })();
     await escribir(txt, 'Las máquinas aprendieron a pensar.');
-    await sumarOjos; temblar(400); son.golpe();
+    await sumarOjos; temblar(400); son.golpe(); son.latido(96);
     await espera(2800);
 
     /* 3. El mundo laboral */
@@ -837,7 +895,7 @@ else (async () => {
     const emp = $('#empleos');
     emp.innerHTML = caras.map(c => `<div class="puesto"><div><span>${c}</span><span>🤖</span></div></div>`).join('') +
       '<div class="automatiza">AUTOMATIZANDO EMPLEOS <i><b id="auto"></b></i></div>';
-    emp.classList.add('ver');
+    emp.classList.add('ver'); son.tension(98); son.latido(120);
     etq.textContent = '⚠ CAPÍTULO 02 · EL MUNDO LABORAL';
     const puestos = $$('.puesto', emp), orden = [...puestos.keys()].sort(() => Math.random() - .5);
     requestAnimationFrame(() => requestAnimationFrame(() => $('#auto').style.width = '100%'));
@@ -847,7 +905,7 @@ else (async () => {
     await espera(2500);
 
     /* 4. Llega el héroe */
-    destellar('blanco'); meta = [0, 229, 255]; lluviaVel = .45; son.golpe(); son.escaneo(); son.tension(55);
+    destellar('blanco'); meta = [0, 229, 255]; lluviaVel = .45; son.latido(0); son.golpe(); son.escaneo(); son.tension(55);
     ojos.forEach(o => o.meta = 0);
     emp.classList.remove('ver');
     etq.className = ''; etq.textContent = 'CAPÍTULO 03 · LA RESPUESTA'; txt.className = '';
@@ -868,7 +926,7 @@ else (async () => {
     /* 5. Título */
     destellar('blanco');
     $('#cap').style.opacity = 0; holo.style.opacity = 0;
-    modo = 'hiper'; son.hiper(1.2);
+    modo = 'hiper'; son.subida(1.3); son.hiper(1.2);
     const t0 = performance.now();
     await new Promise(r => { const acel = t => { const k = Math.min((t - t0) / 1000, 1); rapidez = .004 + k * k * .07; if (k < 1 && !saltado) requestAnimationFrame(acel); else r(); }; requestAnimationFrame(acel); });
     if (saltado) return;
