@@ -368,6 +368,34 @@ section{position:relative}
 .ventana pre b{color:var(--violeta);font-weight:700}.ventana pre em{color:var(--cian);font-style:normal}
 @media (max-width:900px){.bento{grid-template-columns:repeat(2,1fr)}.celda.principal{grid-row:span 2}.ventana{display:none}}
 
+/* El sitio en línea */
+.vivo{display:grid;grid-template-columns:1.25fr 1fr;gap:2rem;align-items:center;margin-bottom:3rem}
+.vivo-foto{display:block;border-radius:18px;border:1px solid var(--borde);background:var(--fondo-2);overflow:hidden;box-shadow:0 30px 70px -25px rgba(0,229,255,.35);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.vivo-foto:hover{transform:translateY(-6px)}
+.vivo-foto .bv{display:flex;align-items:center;gap:6px;padding:.6rem .9rem;border-bottom:1px solid var(--borde)}
+.vivo-foto .bv i{width:10px;height:10px;border-radius:50%;background:var(--borde)}
+.vivo-foto .bv b{margin-left:.6rem;font-family:var(--f-m);font-size:.78rem;font-weight:400;color:var(--suave)}
+.vivo-foto img{display:block;width:100%;height:auto}
+.vivo-txt h3{font-family:var(--f-t);font-size:clamp(2.4rem,5vw,3.8rem);line-height:.95;letter-spacing:-.04em;margin:.8rem 0 .6rem}
+.vivo-txt p{color:var(--suave);max-width:420px;margin-bottom:1.4rem;font-size:1.05rem}
+.en-linea{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .8rem;border-radius:999px;border:1px solid rgba(34,255,136,.45);color:#22ff88;font-family:var(--f-m);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.en-linea i{width:8px;height:8px;border-radius:50%;background:#22ff88;box-shadow:0 0 10px #22ff88;animation:latido 1.6s infinite}
+@keyframes latido{50%{opacity:.35}}
+.sub-sec{font-family:var(--f-t);font-size:1.4rem;margin-bottom:1.2rem;color:var(--suave)}
+@media (max-width:900px){.vivo{grid-template-columns:1fr;gap:1.4rem;margin-bottom:2.2rem}}
+
+/* Barra de abajo: en el celular, para ir a cualquier sección con un toque */
+#abajo{display:none}
+@media (max-width:860px){
+  #abajo{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);padding:.35rem .3rem calc(.35rem + env(safe-area-inset-bottom));border-top:1px solid var(--borde);background:color-mix(in srgb,var(--fondo) 88%,transparent);backdrop-filter:blur(16px)}
+  #abajo a{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.4rem 0;border-radius:14px;font-size:.68rem;color:var(--suave);min-height:48px;justify-content:center}
+  #abajo a span{font-size:1.15rem;line-height:1}
+  #abajo a.actual{color:var(--texto);background:rgba(0,229,255,.14)}
+  .intro-activa #abajo{display:none}
+  footer{padding-bottom:5.5rem}
+}
+@media print{#abajo,.vivo-foto,.en-linea,.sub-sec{display:none!important}.vivo{display:block;margin:0}.vivo-txt .btn{padding:0;background:none;color:#111}}
+
 /* Contacto */
 .contacto{text-align:center;padding:140px 0 100px;overflow:hidden}
 .gigante{font-family:var(--f-t);font-weight:700;font-size:clamp(3.4rem,13vw,11rem);line-height:.85;letter-spacing:-.05em;display:inline-block;position:relative;color:transparent;-webkit-text-stroke:2px var(--texto);background:var(--grad);background-size:0% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;transition:background-size .8s cubic-bezier(.2,.8,.2,1)}
@@ -483,10 +511,10 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
   <div class="cont barra">
     <a href="#inicio" class="logo"><i>JC</i>Jhon Cerda</a>
     <nav aria-label="Secciones"><ul id="menu">
+      <li><a href="#proyecto">Proyecto</a></li>
       <li><a href="#evolucion">Evolución</a></li>
       <li><a href="#herramientas">Herramientas</a></li>
       <li><a href="#experiencia">Experiencia</a></li>
-      <li><a href="#proyecto">Proyecto</a></li>
       <li><a href="#contacto">Contacto</a></li>
     </ul></nav>
     <div class="acc">
@@ -494,6 +522,14 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
     </div>
   </div>
 </header>
+
+<nav id="abajo" aria-label="Ir a una sección">
+  <a href="#inicio"><span>🏠</span>Inicio</a>
+  <a href="#proyecto"><span>🌐</span>Proyecto</a>
+  <a href="#evolucion"><span>📈</span>Evolución</a>
+  <a href="#experiencia"><span>💼</span>Experiencia</a>
+  <a href="#contacto"><span>✉️</span>Contacto</a>
+</nav>
 
 <main>
 <section class="hero" id="inicio">
@@ -507,7 +543,7 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
       </h1>
       <div class="rol"><span class="etq">&gt;_</span><span id="mezcla" aria-live="polite">TÉCNICO</span></div>
       <div class="hero-cta">
-        <a href="#evolucion" class="btn lleno magnetico">Ver mi evolución →</a>
+        <a href="#proyecto" class="btn lleno magnetico">Ver mi proyecto →</a>
         <a href="#contacto" class="btn borde magnetico">Contactar</a>
       </div>
     </div>
@@ -527,6 +563,45 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 
 <div class="cinta" aria-hidden="true"><div class="pista-c" id="cinta"></div></div>
 
+<!-- Proyecto -->
+<section class="sec" id="proyecto">
+  <div class="cont">
+    <div class="cab-sec rev"><h2>Mi proyecto <span class="grad">en línea</span></h2><span class="n">01 / ya está publicado</span></div>
+    <div class="vivo rev">
+      <a class="vivo-foto" href="https://cicad.com.co" target="_blank" rel="noopener" aria-label="Abrir cicad.com.co en otra pestaña">
+        <span class="bv"><i></i><i></i><i></i><b>cicad.com.co</b></span>
+        <img src="img/cicad-web.jpg" alt="Página de inicio del portal de la Iglesia CICAD" width="1200" height="750" loading="lazy" decoding="async">
+      </a>
+      <div class="vivo-txt">
+        <span class="en-linea"><i></i>En línea</span>
+        <h3>CICAD <span class="grad">Web</span></h3>
+        <p>El portal de una iglesia real, hecho por mí de principio a fin: lo diseñé, lo programé y lo publiqué en internet.</p>
+        <a href="https://cicad.com.co" target="_blank" rel="noopener" class="btn lleno magnetico">Abrir cicad.com.co ↗</a>
+      </div>
+    </div>
+    <h3 class="sub-sec rev">Qué tiene por dentro</h3>
+    <div class="bento rev">
+      <div class="celda principal">
+        <div><h3>Hecho<br><span class="grad">con</span></h3><p>Miembros, eventos, donaciones, canal de devocionales y portal público, en una sola plataforma.</p></div>
+        <div class="herr-etapa" id="stack-p"></div>
+        <div class="ventana" aria-hidden="true"><div class="bv"><i></i><i></i><i></i></div><pre><b>@RestController</b>
+<b>class</b> <em>EventosController</em> {
+  <b>@PreAuthorize</b>(...)
+  <b>@GetMapping</b>("/api/eventos")
+  ...
+}</pre></div>
+      </div>
+      <div class="celda"><span class="cifra-g grad">10</span><b>módulos</b><small>monolito modular</small></div>
+      <div class="celda"><span class="e">🔑</span><b>Login Google</b><small>OAuth2</small></div>
+      <div class="celda"><span class="e">💳</span><b>Pagos en línea</b><small>PayPal y Wompi</small></div>
+      <div class="celda"><span class="e">🛡️</span><b>Ley 1581</b><small>datos personales</small></div>
+      <div class="celda ancha"><span class="e">🐳</span><b>Publicado por mí</b><small>servidor propio · Docker · dominio y HTTPS · pruebas automáticas</small></div>
+      <div class="celda"><span class="e">🤖</span><b>Asistido por IA</b><small>Claude Code</small></div>
+      <div class="celda"><span class="e">📱</span><b>Adaptable</b><small>celular y PC</small></div>
+    </div>
+  </div>
+</section>
+
 <!-- Evolución: tres niveles en horizontal -->
 <section id="evolucion">
   <div class="fijo">
@@ -541,7 +616,7 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 <!-- Herramientas en órbita -->
 <section class="sec" id="herramientas">
   <div class="cont">
-    <div class="cab-sec rev"><h2>Mi <span class="grad">universo</span><br>de herramientas</h2><span class="n">02 / herramientas</span></div>
+    <div class="cab-sec rev"><h2>Mi <span class="grad">universo</span><br>de herramientas</h2><span class="n">03 / herramientas</span></div>
     <div class="orbita-zona">
       <div class="rev">
         <p>Toca o pasa el cursor por los planetas, o elige una órbita.</p>
@@ -555,7 +630,7 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 <!-- Experiencia -->
 <section class="sec" id="experiencia">
   <div class="cont">
-    <div class="cab-sec rev"><h2><span class="grad">Experiencia</span></h2><span class="n">03 / toca para voltear</span></div>
+    <div class="cab-sec rev"><h2><span class="grad">Experiencia</span></h2><span class="n">04 / toca para voltear</span></div>
     <div class="volteo-r">
       <div class="volteo rev" tabindex="0" style="--c:#22ff88">
         <div class="giro">
@@ -586,32 +661,6 @@ footer .cont{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
           </div><span class="pista-v">volver ↺</span></div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- Proyecto -->
-<section class="sec" id="proyecto">
-  <div class="cont">
-    <div class="cab-sec rev"><h2>Proyecto <span class="grad">real</span></h2><span class="n">04 / en producción</span></div>
-    <div class="bento rev">
-      <div class="celda principal">
-        <div><h3>CICAD<br><span class="grad">Web</span></h3><p>Plataforma completa para una iglesia: miembros, eventos, donaciones y portal público. Diseñada y construida por mí con asistencia de IA (Claude Code).</p></div>
-        <div class="herr-etapa" id="stack-p"></div>
-        <div class="ventana" aria-hidden="true"><div class="bv"><i></i><i></i><i></i></div><pre><b>@RestController</b>
-<b>class</b> <em>EventosController</em> {
-  <b>@PreAuthorize</b>(...)
-  <b>@GetMapping</b>("/api/eventos")
-  ...
-}</pre></div>
-      </div>
-      <div class="celda"><span class="cifra-g grad">9</span><b>módulos</b><small>monolito modular</small></div>
-      <div class="celda"><span class="e">🔑</span><b>Login Google</b><small>OAuth2</small></div>
-      <div class="celda"><span class="e">💳</span><b>Pagos PayPal</b><small>donaciones en línea</small></div>
-      <div class="celda"><span class="e">🛡️</span><b>Ley 1581</b><small>datos personales</small></div>
-      <div class="celda ancha"><span class="e">🐳</span><b>Docker + CI/CD</b><small>GitHub Actions · pruebas con Testcontainers</small></div>
-      <div class="celda"><span class="e">🤖</span><b>Asistido por IA</b><small>Claude Code</small></div>
-      <div class="celda"><span class="e">📱</span><b>Adaptable</b><small>celular y PC</small></div>
     </div>
   </div>
 </section>
@@ -1131,7 +1180,7 @@ $$('.volteo').forEach(v => {
 localStorage.removeItem('tema');
 
 /* ---------- Desplazamiento ---------- */
-const cab = $('#cabecera'), prog = $('#progreso'), enlaces = $$('#menu a'); let ultimo = 0;
+const cab = $('#cabecera'), prog = $('#progreso'), enlaces = $$('#menu a, #abajo a'); let ultimo = 0;
 const alDesplazar = () => {
   const y = scrollY;
   prog.style.width = y / (raiz.scrollHeight - innerHeight) * 100 + '%';
